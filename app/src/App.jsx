@@ -219,25 +219,27 @@ export default function App() {
           <WalletButton />
         </header>
 
-        {flowState ? (
-          <Review
-            flow={flowState.flow}
-            rows={flowState.rows}
-            onBack={() => setFlowState(null)}
-            onDone={(res) => { setResult(res); setFlowState(null); }}
-          />
-        ) : result ? (
-          <Success result={result} go={go} />
-        ) : (
-          <>
-            {view === 'dashboard' && <Dashboard go={go} />}
-            {view === 'bulk' && <BulkPay startFlow={startFlow} />}
-            {view === 'csv' && <CsvUpload startFlow={startFlow} />}
-            {view === 'ai' && <AiPage startFlow={startFlow} />}
-            {view === 'scheduled' && <Scheduled />}
-            {view === 'drops' && <RelayDrops startFlow={startFlow} />}
-          </>
-        )}
+        <div className="page-enter" key={flowState ? 'review' : result ? 'success' : view}>
+          {flowState ? (
+            <Review
+              flow={flowState.flow}
+              rows={flowState.rows}
+              onBack={() => setFlowState(null)}
+              onDone={(res) => { setResult(res); setFlowState(null); }}
+            />
+          ) : result ? (
+            <Success result={result} go={go} />
+          ) : (
+            <>
+              {view === 'dashboard' && <Dashboard go={go} />}
+              {view === 'bulk' && <BulkPay startFlow={startFlow} />}
+              {view === 'csv' && <CsvUpload startFlow={startFlow} />}
+              {view === 'ai' && <AiPage startFlow={startFlow} />}
+              {view === 'scheduled' && <Scheduled />}
+              {view === 'drops' && <RelayDrops startFlow={startFlow} />}
+            </>
+          )}
+        </div>
       </main>
     </div>
   );
