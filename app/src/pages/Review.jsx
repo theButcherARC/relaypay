@@ -5,7 +5,7 @@ import {
 } from 'lucide-react';
 import { useAccount, useChainId, usePublicClient, useWriteContract, useSwitchChain } from 'wagmi';
 import { decodeEventLog } from 'viem';
-import { CHAIN_ID, RELAYPAY_ADDRESS, TOKEN_SYMBOL, txUrl } from '../config.js';
+import { CHAIN_ID, RELAYPAY_ADDRESS, DEFAULT_AGENT_ADDRESS, TOKEN_SYMBOL, txUrl } from '../config.js';
 import { RELAYPAY_ABI } from '../abi.js';
 import { relaypay, tusd8, useTokenBalance, useAllowance, useAgentInfo } from '../hooks.js';
 import { fmt, parseAmount, short, validateBatch, isValidAddress, checksum, fmtDateTime } from '../lib.jsx';
@@ -50,7 +50,7 @@ export default function Review({ flow, rows, onBack, onDone }) {
 
   // Agent permission inputs (schedule mode)
   const [agentAddr, setAgentAddr] = useState(() => {
-    try { return localStorage.getItem('relaypay-agent-address') || ''; } catch { return ''; }
+    try { return localStorage.getItem('relaypay-agent-address') || DEFAULT_AGENT_ADDRESS; } catch { return DEFAULT_AGENT_ADDRESS; }
   });
   const [perBatchCap, setPerBatchCap] = useState('');
   const [totalCap, setTotalCap] = useState('');
@@ -237,8 +237,9 @@ export default function Review({ flow, rows, onBack, onDone }) {
             them, move funds anywhere else, or exceed the caps. You can revoke it any time.
           </p>
           <label className="field-label">Agent wallet address
-            <input value={agentAddr} onChange={(e) => setAgentAddr(e.target.value)} placeholder="0x... (the runner wallet)" className="mono" spellCheck={false} />
+            <input value={agentAddr} onChange={(e) => setAgentAddr(e.target.value)} placeholder="0x..." className="mono" spellCheck={false} />
           </label>
+          <p className="fine-print">Prefilled with the RelayPay agent, so scheduled batches run on their own. Change it only if you run your own agent.</p>
           <div className="field-grid">
             <label className="field-label">Per-batch cap ({TOKEN_SYMBOL})
               <input type="number" min="0" step="any" value={perBatchCap} onChange={(e) => setPerBatchCap(e.target.value)} placeholder={fmt(total)} />

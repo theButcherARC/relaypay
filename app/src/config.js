@@ -20,6 +20,11 @@ export const EXPLORER = 'https://explorer-test.qday.info';
 // RelayPay contract, deployed 20 Nov 2026 (deploy tx in ../network.json).
 export const RELAYPAY_ADDRESS = '0x2E98ceB86D7601FD417D2937D1DcB543C12B7196';
 
+// The RelayPay agent (runner) wallet. Prefilled in the schedule review so
+// users never have to paste an agent address; they only set caps and expiry.
+// A user who runs their own agent can replace it in the review form.
+export const DEFAULT_AGENT_ADDRESS = '0xc8233b063b90AF45Ad0a6599206c0e9aef4958FB';
+
 // tUSD8, 6 decimals, EIP-2612 permit + EIP-3009 capable.
 export const TUSD8_ADDRESS = '0x456569838f1d43009A91ebA4263147Afd7233483';
 export const TOKEN_SYMBOL = 'tUSD8';
