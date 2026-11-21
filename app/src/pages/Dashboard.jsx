@@ -8,9 +8,9 @@ import { CHAIN_ID, TOKEN_SYMBOL, txUrl } from '../config.js';
 import { useTokenBalance, useAgentInfo, useSchedules, useRecentActivity, STATUS_LABEL } from '../hooks.js';
 import { fmt, short, useNow, timeLeft, fmtDateTime } from '../lib.jsx';
 
-function Stat({ label, value, icon: Icon, sub }) {
+function Stat({ label, value, icon: Icon, sub, className = '' }) {
   return (
-    <div className="stat-card">
+    <div className={`stat-card ${className}`}>
       <div className="stat-icon"><Icon size={19} /></div>
       <span>{label}</span>
       <strong>{value}</strong>
@@ -48,7 +48,7 @@ export default function Dashboard({ go }) {
         <div className="alert warning"><AlertTriangle size={16} /> Your wallet is on chain {chainId}. RelayPay runs on Aevum Testnet ({CHAIN_ID}), switch networks to use the app.</div>
       )}
       <div className="stats">
-        <Stat label={`${TOKEN_SYMBOL} balance`} value={isConnected ? `${fmt(balanceQ.data ?? 0n)} ${TOKEN_SYMBOL}` : 'Not connected'} icon={Wallet} sub={address ? short(address) : 'Connect your wallet'} />
+        <Stat className="balance" label={`${TOKEN_SYMBOL} balance`} value={isConnected ? `${fmt(balanceQ.data ?? 0n)} ${TOKEN_SYMBOL}` : 'Not connected'} icon={Wallet} sub={address ? short(address) : 'Connect your wallet'} />
         <Stat label="Upcoming schedules" value={upcoming.length} icon={CalendarDays} sub={upcoming[0] ? `Next due ${timeLeft(upcoming[0].dueTime, now)}` : 'Nothing scheduled'} />
         <Stat label="Agent permission" value={agent?.isSet ? 'Active' : 'Not set'} icon={ShieldCheck} sub={agent?.isSet ? `Cap ${fmt(agent.totalCap)} ${TOKEN_SYMBOL}, spent ${fmt(agent.spent)}` : 'Set it from a schedule review'} />
       </div>

@@ -98,6 +98,10 @@ export default function AiPage({ startFlow }) {
           rows={8}
           placeholder={example}
         />
+        <div className="example-chips">
+          <button type="button" className="example-chip" onClick={() => setText(example)}>Try the example</button>
+          <button type="button" className="example-chip" onClick={() => setText('Send 40 to 0x4444444444444444444444444444444444444444 for testing and 15 to 0x5555555555555555555555555555555555555555 for review.')}>Try a two-person batch</button>
+        </div>
         <button className="btn btn-primary full" onClick={draftNow} disabled={!text.trim() || parsing}>
           {parsing ? 'Drafting...' : 'Draft batch'}
         </button>

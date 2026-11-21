@@ -66,6 +66,18 @@ export default function Scheduled() {
               <span>Remaining</span><b>{fmt(agent.totalCap - agent.spent)} {TOKEN_SYMBOL}</b>
               <span>Valid until</span><b>{fmtDateTime(Number(agent.validUntil))}</b>
             </div>
+            <div className="cap-bar">
+              <div className="cap-bar-track">
+                <div
+                  className="cap-bar-fill"
+                  style={{ width: `${agent.totalCap > 0n ? Math.min(100, Number((agent.spent * 10000n) / agent.totalCap) / 100) : 0}%` }}
+                />
+              </div>
+              <div className="cap-bar-labels">
+                <span>Spent <b>{fmt(agent.spent)} {TOKEN_SYMBOL}</b></span>
+                <span>Owner-set limit <b>{fmt(agent.totalCap)} {TOKEN_SYMBOL}</b></span>
+              </div>
+            </div>
             <div className="alert warning">
               <AlertTriangle size={16} />
               Revoking stops every pending schedule from executing. The schedules stay onchain, they just can no longer be paid by the agent.

@@ -93,24 +93,42 @@ function Landing({ enter }) {
       <section className="hero">
         <div className="hero-copy">
           <span className="bracket">[ Aevum Builder Challenge #1 ]</span>
-          <h1>Batch payments, prepared and reviewed by you. <em>Relayed on time by your agent.</em></h1>
+          <h1>Stablecoin payments, <em>on your terms.</em></h1>
           <p className="hero-sub">
-            RelayPay is programmable stablecoin payments on Aevum Testnet. Build a batch by hand,
-            by CSV, or in plain words. Review every line, sign once, and let schedules and drops
-            do the rest.
+            Pay individuals, distribute in batches, and schedule payments with AI agents
+            operating within limits you control.
           </p>
           <div className="hero-cta">
-            <button className="btn btn-dark btn-lg" onClick={enter}>Launch app <ArrowRight size={16} /></button>
-            <a className="btn btn-ghost btn-lg" href="https://github.com/honyg143/Relaypay" target="_blank" rel="noreferrer">
-              <FileCode2 size={16} /> Source on GitHub
-            </a>
+            <button className="btn btn-dark btn-lg" onClick={enter}>Launch App <ArrowRight size={16} /></button>
+            <a className="btn btn-ghost btn-lg" href="#features">Explore Features</a>
           </div>
           <p className="hero-tag">Prepare. Review. Relay.</p>
         </div>
 
         <div className="hero-stage">
-          <div className="coin-ring">
-            <img src="/relaypay-mark.png" alt="RelayPay" className="coin-mark" />
+          <div className="hero-visual">
+            <div className="hv-head">
+              <span className="bracket">[ One batch, many recipients ]</span>
+              <span className="live-dot small">Onchain</span>
+            </div>
+            <div className="hv-batch">
+              <div><b>Team payout batch</b><span>Reviewed and signed by the owner</span></div>
+              <strong>525 tUSD8</strong>
+            </div>
+            <svg className="hv-lines" viewBox="0 0 300 44" preserveAspectRatio="none" aria-hidden="true">
+              <path d="M150 0 C 150 22, 50 22, 50 44" />
+              <path d="M150 0 L 150 44" />
+              <path d="M150 0 C 150 22, 250 22, 250 44" />
+            </svg>
+            <div className="hv-recipients">
+              <div className="hv-recipient"><span>Design</span><b>250 tUSD8</b></div>
+              <div className="hv-recipient"><span>Development</span><b>175 tUSD8</b></div>
+              <div className="hv-recipient"><span>Content</span><b>100 tUSD8</b></div>
+            </div>
+            <div className="hv-foot">
+              <span className="hv-chip"><CalendarDays size={13} /> Scheduled: Friday 09:00</span>
+              <span className="hv-chip"><ShieldCheck size={13} /> Agent limit: 1,000 tUSD8, set by owner</span>
+            </div>
           </div>
           <div className="glass-card proof-card">
             <div className="proof-head">
@@ -152,11 +170,39 @@ function Landing({ enter }) {
         </div>
       </section>
 
+      <section className="security">
+        <span className="bracket">[ Security and permission model ]</span>
+        <div className="security-grid">
+          <div className="security-card">
+            <ShieldCheck size={20} />
+            <b>Limits live onchain</b>
+            <p>The agent can only pay inside the per-batch cap, total cap and expiry the owner sets in the contract. It cannot raise them, ever.</p>
+          </div>
+          <div className="security-card">
+            <FileCode2 size={20} />
+            <b>AI drafts, humans sign</b>
+            <p>The AI page only prepares a draft. Every immediate payment is reviewed line by line and signed by the owner. The AI never signs.</p>
+          </div>
+          <div className="security-card">
+            <Wallet size={20} />
+            <b>Revocable any time</b>
+            <p>Cancel a single schedule or revoke the whole agent permission in one transaction. Control never leaves the owner wallet.</p>
+          </div>
+        </div>
+      </section>
+
+      <section className="final-cta">
+        <h2>Your money moves when you say so.</h2>
+        <p>Open the app, connect a wallet on Aevum Testnet, and send your first reviewed batch in minutes.</p>
+        <button className="btn btn-dark btn-lg" onClick={enter}>Launch App <ArrowRight size={16} /></button>
+      </section>
+
       <footer className="land-footer">
         <div className="giant-word">RELAYPAY</div>
         <div className="land-foot-row">
           <span>RelayPay · Programmable stablecoin payments</span>
           <span>Built for the Aevum Builder Challenge #1 by QDay</span>
+          <a href="https://github.com/theButcherARC/relaypay" target="_blank" rel="noreferrer">Source on GitHub <ExternalLink size={12} /></a>
           <a href={addressUrl(RELAYPAY_ADDRESS)} target="_blank" rel="noreferrer">Contract on the explorer <ExternalLink size={12} /></a>
         </div>
       </footer>

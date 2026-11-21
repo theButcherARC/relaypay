@@ -105,6 +105,11 @@ export default function CsvUpload({ startFlow }) {
 
       {parsed && (
         <>
+          <div className="summary-chips">
+            <span className="status-pill success"><CheckCircle2 size={13} /> {parsed.rows.length} valid rows</span>
+            {parsed.issues.length > 0 && <span className="status-pill warn"><AlertCircle size={13} /> {parsed.issues.length} issue{parsed.issues.length === 1 ? '' : 's'} to check</span>}
+            {parsed.rows.length > 0 && <span className="status-pill">Total {fmt(validation.total)} {TOKEN_SYMBOL}</span>}
+          </div>
           {parsed.issues.length > 0 && (
             <div className="issues-box">
               {parsed.issues.map((msg, i) => (
