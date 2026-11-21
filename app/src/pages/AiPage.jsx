@@ -45,15 +45,36 @@ export default function AiPage({ startFlow }) {
   const [text, setText] = useState('');
   const [draft, setDraft] = useState(null);
   const [warnings, setWarnings] = useState([]);
+  const [parsing, setParsing] = useState(false);
+  const [aiSource, setAiSource] = useState(null); // 'groq' | 'local'
 
-  const draftNow = () => {
-    const { rows, warnings: w } = parseTextToDraft(text);
+  const applyDraft = (rows, w, source) => {
     setDraft(rows);
     setWarnings(w);
+    setAiSource(source);
     if (rows.length) {
       setRows(rows);
       setSource('ai');
     }
+  };
+
+  const draftNow = async () => {
+    setParsing(true);
+    try {
+      const res = await fetch('/api/ai-draft', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ text }),
+      });
+      if (!res.ok) throw new Error('ai endpoint unavailable');
+      const data = await res.json();
+      const apiRows = (data.payments || []).map((p) => newRow(p.address, p.amount, p.label || ''));
+      applyDraft(apiRows, data.warnings || [], 'groq');
+    } catch {
+      const { rows, warnings: w } = parseTextToDraft(text);
+      applyDraft(rows, w, 'local');
+    }
+    setParsing(false);
   };
 
   const example = useMemo(
@@ -77,8 +98,8 @@ export default function AiPage({ startFlow }) {
           rows={8}
           placeholder={example}
         />
-        <button className="btn btn-primary full" onClick={draftNow} disabled={!text.trim()}>
-          Draft batch
+        <button className="btn btn-primary full" onClick={draftNow} disabled={!text.trim() || parsing}>
+          {parsing ? 'Drafting...' : 'Draft batch'}
         </button>
         <div className="subtle-note"><LockKeyhole size={15} /> AI drafts, you review and sign. The AI never pays and never signs.</div>
       </div>
@@ -88,6 +109,13 @@ export default function AiPage({ startFlow }) {
           <div><h3>Draft preview</h3><p>Editable. Nothing is final until Review.</p></div>
           {draft?.length ? <span className="draft-pill">Unapproved draft</span> : null}
         </div>
+        {draft?.length ? (
+          <p className="subtle-note" style={{ marginTop: -6 }}>
+            {aiSource === 'groq'
+              ? 'Drafted by Groq AI (gpt-oss-120b). Check every line before you sign.'
+              : 'Drafted by the offline parser. The AI service was not reachable, so double check the amounts.'}
+          </p>
+        ) : null}
         {warnings.length > 0 && (
           <div className="issues-box">
             {warnings.map((w, i) => <div className="row-error" key={i}><AlertTriangle size={13} /> {w}</div>)}
