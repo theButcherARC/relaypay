@@ -56,7 +56,7 @@ export default function Review({ flow, rows, onBack, onDone }) {
   const [totalCap, setTotalCap] = useState('');
   const [validUntilStr, setValidUntilStr] = useState('');
 
-  const effAgent = agentAddr || agent?.agent || '';
+  const effAgent = agentAddr || (agent?.isSet ? agent.agent : '');
   const effPerBatch = perBatchCap ? parseAmount(perBatchCap) : total;
   const effTotalCap = totalCap ? parseAmount(totalCap) : total;
   const effValidUntil = validUntilStr
