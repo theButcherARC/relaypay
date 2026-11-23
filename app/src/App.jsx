@@ -105,7 +105,6 @@ function Landing({ enter }) {
 
       <section className="hero">
         <div className="hero-copy">
-          <span className="bracket">[ Aevum Builder Challenge #1 ]</span>
           <h1>
             <span className="w-reveal">Stablecoin</span>{' '}
             <span className="w-reveal" style={{ animationDelay: '0.06s' }}>payments,</span>{' '}
@@ -129,7 +128,7 @@ function Landing({ enter }) {
         <div className="hero-stage">
           <div className="hero-visual">
             <div className="hv-head">
-              <span className="bracket">[ One batch, many recipients ]</span>
+              <span className="bracket">One batch, many recipients</span>
               <span className="live-dot small">Onchain</span>
             </div>
             <div className="hv-batch">
@@ -153,12 +152,12 @@ function Landing({ enter }) {
           </div>
           <div className="glass-card proof-card">
             <div className="proof-head">
-              <span className="bracket">[ Live onchain proof ]</span>
+              <span className="bracket">Live onchain proof</span>
               <span className="live-dot">Live</span>
             </div>
-            <div className="proof-row"><span>Network</span><b>Aevum Testnet · 44005</b></div>
+            <div className="proof-row"><span>Network</span><b>Aevum Testnet, chain 44005</b></div>
             <div className="proof-row"><span>Contract</span><a className="mono" href={addressUrl(RELAYPAY_ADDRESS)} target="_blank" rel="noreferrer">{short(RELAYPAY_ADDRESS)} <ExternalLink size={12} /></a></div>
-            <div className="proof-row"><span>Token</span><b>tUSD8 · 6 decimals</b></div>
+            <div className="proof-row"><span>Token</span><b>tUSD8, 6 decimals</b></div>
             <div className="proof-row"><span>Latest block</span><b className="mono">{blockNumber ? blockNumber.toString() : '...'}</b></div>
             <div className="proof-row"><span>Contract tests</span><b>27 / 27 passing</b></div>
           </div>
@@ -166,7 +165,7 @@ function Landing({ enter }) {
       </section>
 
       <section className="features reveal" id="features">
-        <span className="bracket">[ What it does ]</span>
+        <span className="bracket">What it does</span>
         {[
           ['01', 'Bulk Pay', 'Add up to 50 recipients by hand. One reviewed batch, one signature, one transaction.'],
           ['02', 'CSV Upload', 'Drop in a spreadsheet export. Bad rows are flagged with reasons before anything is signed.'],
@@ -183,7 +182,7 @@ function Landing({ enter }) {
       </section>
 
       <section className="how reveal" id="how">
-        <span className="bracket">[ How it works ]</span>
+        <span className="bracket">How it works</span>
         <div className="steps-grid">
           <div><b>Prepare</b><p>Build the batch by hand, by CSV, or in words.</p></div>
           <div><b>Review</b><p>Every recipient, amount, cap and deadline is shown before you sign. Nothing moves on a summary.</p></div>
@@ -192,7 +191,7 @@ function Landing({ enter }) {
       </section>
 
       <section className="security reveal">
-        <span className="bracket">[ Security and permission model ]</span>
+        <span className="bracket">Security and permission model</span>
         <div className="security-grid">
           <div className="security-card">
             <ShieldCheck size={20} />
@@ -221,7 +220,7 @@ function Landing({ enter }) {
       <footer className="land-footer">
         <div className="giant-word">RELAYPAY</div>
         <div className="land-foot-row">
-          <span>RelayPay · Programmable stablecoin payments</span>
+          <span>RelayPay, programmable stablecoin payments</span>
           <span>Built for the Aevum Builder Challenge #1 by QDay</span>
           <a href="https://github.com/theButcherARC/relaypay" target="_blank" rel="noreferrer">Source on GitHub <ExternalLink size={12} /></a>
           <a href={addressUrl(RELAYPAY_ADDRESS)} target="_blank" rel="noreferrer">Contract on the explorer <ExternalLink size={12} /></a>
