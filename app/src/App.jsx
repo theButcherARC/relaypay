@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import {
   LayoutDashboard, Users, Upload, Sparkles, CalendarDays, Gift,
   ArrowRight, ExternalLink, ShieldCheck, Wallet, LogOut, FileCode2,
@@ -75,6 +75,19 @@ function WalletButton({ light = false }) {
 
 function Landing({ enter }) {
   const { blockNumber } = useChainStats();
+  // Scroll reveal for the landing sections (Vengeance UI reveal pattern,
+  // implemented natively: content stays visible if JS never runs).
+  useEffect(() => {
+    const els = document.querySelectorAll('.landing .reveal');
+    if (!('IntersectionObserver' in window)) return;
+    const io = new IntersectionObserver((entries) => {
+      entries.forEach((e) => {
+        if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); }
+      });
+    }, { threshold: 0.12 });
+    els.forEach((el) => { el.classList.add('reveal-armed'); io.observe(el); });
+    return () => io.disconnect();
+  }, []);
   return (
     <div className="landing">
       <header className="land-nav">
@@ -93,7 +106,15 @@ function Landing({ enter }) {
       <section className="hero">
         <div className="hero-copy">
           <span className="bracket">[ Aevum Builder Challenge #1 ]</span>
-          <h1>Stablecoin payments, <em>on your terms.</em></h1>
+          <h1>
+            <span className="w-reveal">Stablecoin</span>{' '}
+            <span className="w-reveal" style={{ animationDelay: '0.06s' }}>payments,</span>{' '}
+            <em>
+              <span className="w-reveal" style={{ animationDelay: '0.12s' }}>on</span>{' '}
+              <span className="w-reveal" style={{ animationDelay: '0.18s' }}>your</span>{' '}
+              <span className="w-reveal" style={{ animationDelay: '0.24s' }}>terms.</span>
+            </em>
+          </h1>
           <p className="hero-sub">
             Pay individuals, distribute in batches, and schedule payments with AI agents
             operating within limits you control.
@@ -144,7 +165,7 @@ function Landing({ enter }) {
         </div>
       </section>
 
-      <section className="features" id="features">
+      <section className="features reveal" id="features">
         <span className="bracket">[ What it does ]</span>
         {[
           ['01', 'Bulk Pay', 'Add up to 50 recipients by hand. One reviewed batch, one signature, one transaction.'],
@@ -161,7 +182,7 @@ function Landing({ enter }) {
         ))}
       </section>
 
-      <section className="how" id="how">
+      <section className="how reveal" id="how">
         <span className="bracket">[ How it works ]</span>
         <div className="steps-grid">
           <div><b>Prepare</b><p>Build the batch by hand, by CSV, or in words.</p></div>
@@ -170,7 +191,7 @@ function Landing({ enter }) {
         </div>
       </section>
 
-      <section className="security">
+      <section className="security reveal">
         <span className="bracket">[ Security and permission model ]</span>
         <div className="security-grid">
           <div className="security-card">
@@ -191,7 +212,7 @@ function Landing({ enter }) {
         </div>
       </section>
 
-      <section className="final-cta">
+      <section className="final-cta reveal">
         <h2>Your money moves when you say so.</h2>
         <p>Open the app, connect a wallet on Aevum Testnet, and send your first reviewed batch in minutes.</p>
         <button className="btn btn-dark btn-lg" onClick={enter}>Launch App <ArrowRight size={16} /></button>

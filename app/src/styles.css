@@ -91,6 +91,15 @@ a { color: var(--teal); }
 .hero-copy > *:nth-child(5) { animation-delay: 0.28s; }
 .hero-stage { animation: fade-in 0.7s ease 0.12s both; }
 
+/* Step 2 (Vengeance UI patterns, native): staggered headline words and
+   scroll reveals. Reveal arming is added by JS, so no-JS keeps content. */
+.w-reveal { display: inline-block; animation: rise 0.55s cubic-bezier(0.22, 1, 0.36, 1) both; }
+.reveal-armed { opacity: 0; transform: translateY(12px); }
+.reveal-armed.in {
+  opacity: 1; transform: none;
+  transition: opacity 0.5s cubic-bezier(0.22, 1, 0.36, 1), transform 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
   html { scroll-behavior: auto; }
