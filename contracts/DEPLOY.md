@@ -45,3 +45,25 @@ forge create src/RelayPay.sol:RelayPay \
 The private key is only ever entered on the owner's own machine. It is
 never shared in chat, never committed, and never put in any `.env` in
 this repo.
+
+---
+
+# Deploy RelayPools to Aevum Testnet (added 5 Dec 2026)
+
+Contract: `src/RelayPools.sol` (single file, no imports). Same compiler
+settings: Solidity 0.8.24, EVM version **shanghai**, optimizer 200 runs.
+Constructor argument is the same tUSD8 token:
+`0x456569838f1d43009A91ebA4263147Afd7233483`
+
+Tests: `test/RelayPools.t.sol`, 13/13 passing locally (full suite 40/40).
+
+Remix route (same as the RelayPay deploy):
+1. MetaMask on Aevum Testnet (chain 44005), owner wallet.
+2. Remix: import `RelayPools.sol` from GitHub
+   (theButcherARC/relaypay, `contracts/src/RelayPools.sol`) or paste the source.
+3. Compile with 0.8.24, EVM version shanghai.
+4. Deploy & Run, Injected Provider, contract `RelayPools`, constructor
+   argument = the tUSD8 address above. Confirm in MetaMask.
+5. Send the deployed address back; it gets verified onchain (`token()`
+   returns tUSD8, `poolCount()` returns 0), written into
+   `app/src/config.js` as RELAYPOOLS_ADDRESS, and the app redeploys.

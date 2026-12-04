@@ -14,7 +14,7 @@ whole batch and let an agent pay it at due time inside caps you set.
 
 ## What it does
 
-Six pages, nothing else:
+Seven pages, nothing else:
 
 - **Dashboard** - tUSD8 balance, network status, upcoming scheduled
   batches, recent activity from contract events, agent permission summary.
@@ -27,6 +27,15 @@ Six pages, nothing else:
   the agent pays it automatically, no second signature, inside onchain
   caps (per-batch cap, total cap, expiry). Cancel a schedule or revoke
   the agent at any time.
+- **RelayPools** - group pools with the rules frozen in the contract at
+  creation. Committee pools rotate the pot like the committee (ROSCA)
+  system: everyone pays the same amount each cycle, one member takes the
+  pot in turn, joining is a signed consent recorded onchain, and a locked
+  deposit covers a missed cycle (a member whose deposit runs out is
+  removed and recorded as a defaulter onchain). Goal pools collect
+  toward one target with fixed or flexible contributions; the refund
+  setting chosen at creation decides what happens if the deadline passes
+  before the goal is reached.
 - **RelayDrops** - the reverse of Bulk Pay. The giver locks a total into
   contract escrow for a list of wallets and shares a claim page. Each
   listed wallet claims its own amount, once. Anything unclaimed returns
@@ -59,7 +68,10 @@ contracts/   Solidity + Foundry, EVM Shanghai
   src/RelayPay.sol    batchPay, setAgent, revokeAgent,
                       createBatchSchedule, executeBatchSchedule,
                       cancelSchedule, views for app and runner
-  test/               19 Foundry tests, dependency-free (forge test)
+  src/RelayPools.sol  committee and goal pools: createCommitteePool,
+                      createGoalPool, joinPool (consent), contribute,
+                      markMissed, closeGoalPool, withdrawRefund
+  test/               40 Foundry tests, dependency-free (forge test)
 runner/      Node + viem poller that executes due schedules (see its README)
 app/         React + Vite frontend, wagmi + viem (design per brand kit v1.0)
 ```
@@ -79,9 +91,11 @@ Contract address: `0x2E98ceB86D7601FD417D2937D1DcB543C12B7196`
 ([explorer](https://explorer-test.qday.info/address/0x2E98ceB86D7601FD417D2937D1DcB543C12B7196)),
 deployed 20 Nov 2026, deploy tx
 `0xb72fb4bb183b9dd4642685f9b94099a123656e09ed7f0184f13dc4057dba6e3c`.
-Note: the Aevum explorer's contract verification is not working yet, so
-the contract is not verified there; the full source is in this repo
-under `contracts/src/RelayPay.sol`.
+RelayPools address: pending deployment (contract written and tested,
+deploy in progress). Note: explorer contract verification has been
+reported working by other builders in this program; verification of
+both contracts will be attempted, and until it succeeds the full source
+is in this repo under `contracts/src/`.
 
 ## Real-world utility
 
@@ -121,3 +135,7 @@ cd app && npm install && npm run dev
   `0x2E98ceB86D7601FD417D2937D1DcB543C12B7196` and verified live via
   RPC (code present, `token()` returns tUSD8). Runner code is ready and
   goes live once the agent wallet exists. Frontend is next.
+- 5 Dec: RelayPools added as the third headline feature (Pools,
+  Payments, Schedules). `RelayPools.sol` written with 13 Foundry tests
+  (40 of 40 across both contracts), the RelayPools page is live in the
+  app, and the pools contract deployment is in progress.
