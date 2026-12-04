@@ -20,6 +20,11 @@ export const EXPLORER = 'https://explorer-test.qday.info';
 // RelayPay contract, deployed 20 Nov 2026 (deploy tx in ../network.json).
 export const RELAYPAY_ADDRESS = '0x2E98ceB86D7601FD417D2937D1DcB543C12B7196';
 
+// RelayPools contract. Zero address until the deploy lands; the RelayPools
+// page shows a deployment notice while this is unset.
+export const RELAYPOOLS_ADDRESS = '0x0000000000000000000000000000000000000000';
+export const POOLS_DEPLOYED = RELAYPOOLS_ADDRESS !== '0x0000000000000000000000000000000000000000';
+
 // The RelayPay agent (runner) wallet. Prefilled in the schedule review so
 // users never have to paste an agent address; they only set caps and expiry.
 // A user who runs their own agent can replace it in the review form.

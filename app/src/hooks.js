@@ -1,10 +1,11 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useReadContract, useReadContracts, usePublicClient, useBlockNumber } from 'wagmi';
 import { parseAbiItem } from 'viem';
-import { RELAYPAY_ADDRESS, TUSD8_ADDRESS } from './config.js';
-import { RELAYPAY_ABI, ERC20_ABI } from './abi.js';
+import { RELAYPAY_ADDRESS, RELAYPOOLS_ADDRESS, TUSD8_ADDRESS, POOLS_DEPLOYED } from './config.js';
+import { RELAYPAY_ABI, RELAYPOOLS_ABI, ERC20_ABI } from './abi.js';
 
 export const relaypay = { address: RELAYPAY_ADDRESS, abi: RELAYPAY_ABI };
+export const relaypools = { address: RELAYPOOLS_ADDRESS, abi: RELAYPOOLS_ABI };
 export const tusd8 = { address: TUSD8_ADDRESS, abi: ERC20_ABI };
 
 export function useTokenBalance(address) {
@@ -194,3 +195,119 @@ export function useChainStats() {
 }
 
 export const STATUS_LABEL = ['Pending', 'Executed', 'Cancelled', 'Failed'];
+
+// ------------------------------------------------------------- RelayPools
+
+export const POOL_STATUS_LABEL = ['Forming', 'Active', 'Completed', 'Closed'];
+
+const parsePool = (id, r) => ({
+  id,
+  creator: r[0],
+  mode: Number(r[1]),
+  status: Number(r[2]),
+  perCycleAmount: r[3],
+  goalAmount: r[4],
+  fixedAmount: r[5],
+  flexible: r[6],
+  refundAllowed: r[7],
+  cycleLength: Number(r[8]),
+  deadline: Number(r[9]),
+  currentCycle: Number(r[10]),
+  cycleStart: Number(r[11]),
+  totalCollected: r[12],
+  cycleCollected: r[13],
+  memberCount: Number(r[14]),
+  joinedCount: Number(r[15]),
+  cyclePaidCount: Number(r[16]),
+});
+
+const parseMember = (r) => ({
+  invited: r[0],
+  joined: r[1],
+  defaulted: r[2],
+  removed: r[3],
+  consentAt: Number(r[4]),
+  deposit: r[5],
+  contributedTotal: r[6],
+  receivedPot: r[7],
+  refundTaken: r[8],
+});
+
+const MAX_POOL_SCAN = 60;
+
+export function usePools(address) {
+  const countQ = useReadContract({
+    ...relaypools,
+    functionName: 'poolCount',
+    query: { enabled: POOLS_DEPLOYED, refetchInterval: 20000 },
+  });
+  const count = countQ.data ? Math.min(Number(countQ.data), MAX_POOL_SCAN) : 0;
+  const ids = useMemo(() => Array.from({ length: count }, (_, i) => i), [count]);
+
+  const stage1 = useMemo(() => {
+    const calls = [];
+    for (const id of ids) {
+      calls.push({ ...relaypools, functionName: 'getPool', args: [BigInt(id)] });
+      calls.push({ ...relaypools, functionName: 'membersOf', args: [BigInt(id)] });
+    }
+    return calls;
+  }, [ids]);
+  const stage1Q = useReadContracts({ contracts: stage1, query: { enabled: POOLS_DEPLOYED && ids.length > 0, refetchInterval: 20000 } });
+
+  const pools = useMemo(() => {
+    if (!stage1Q.data) return [];
+    return ids.map((id, i) => {
+      const pr = stage1Q.data[i * 2];
+      const mr = stage1Q.data[i * 2 + 1];
+      if (!pr || pr.status !== 'success') return null;
+      const pool = parsePool(id, pr.result);
+      pool.members = mr && mr.status === 'success' ? [...mr.result] : [];
+      return pool;
+    }).filter(Boolean);
+  }, [stage1Q.data, ids]);
+
+  const mine = useMemo(() => {
+    if (!address) return [];
+    const a = address.toLowerCase();
+    return pools.filter((p) => p.creator.toLowerCase() === a || p.members.some((m) => m.toLowerCase() === a));
+  }, [pools, address]);
+
+  const stage2 = useMemo(() => mine.map((p) => ({
+    ...relaypools, functionName: 'memberInfo', args: [BigInt(p.id), address],
+  })), [mine, address]);
+  const stage2Q = useReadContracts({ contracts: stage2, query: { enabled: POOLS_DEPLOYED && !!address && mine.length > 0, refetchInterval: 20000 } });
+
+  const myPools = useMemo(() => mine.map((p, i) => {
+    const r = stage2Q.data?.[i];
+    return { ...p, my: r && r.status === 'success' ? parseMember(r.result) : null };
+  }).sort((a, b) => b.id - a.id), [mine, stage2Q.data]);
+
+  return {
+    pools: myPools,
+    isLoading: countQ.isLoading || stage1Q.isLoading,
+    refetch: () => { countQ.refetch(); stage1Q.refetch(); stage2Q.refetch(); },
+  };
+}
+
+export function usePoolMembers(pool) {
+  const members = pool?.members ?? [];
+  const calls = useMemo(() => {
+    const c = [];
+    for (const m of members) {
+      c.push({ ...relaypools, functionName: 'memberInfo', args: [BigInt(pool.id), m] });
+      c.push({ ...relaypools, functionName: 'hasContributed', args: [BigInt(pool.id), m] });
+    }
+    return c;
+  }, [pool?.id, members.join(',')]);
+  const q = useReadContracts({ contracts: calls, query: { enabled: POOLS_DEPLOYED && members.length > 0, refetchInterval: 20000 } });
+  const details = useMemo(() => members.map((m, i) => {
+    const ir = q.data?.[i * 2];
+    const cr = q.data?.[i * 2 + 1];
+    return {
+      address: m,
+      info: ir && ir.status === 'success' ? parseMember(ir.result) : null,
+      paidThisCycle: cr && cr.status === 'success' ? cr.result : false,
+    };
+  }), [q.data, members.join(',')]);
+  return { details, refetch: q.refetch };
+}

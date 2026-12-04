@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import {
-  LayoutDashboard, Users, Upload, Sparkles, CalendarDays, Gift,
+  LayoutDashboard, Users, Upload, Sparkles, CalendarDays, Gift, PiggyBank,
   ArrowRight, ExternalLink, ShieldCheck, Wallet, LogOut, FileCode2,
 } from 'lucide-react';
 import { useAccount, useConnect, useDisconnect, useChainId, useSwitchChain } from 'wagmi';
@@ -13,6 +13,7 @@ import BulkPay from './pages/BulkPay.jsx';
 import CsvUpload from './pages/CsvUpload.jsx';
 import AiPage from './pages/AiPage.jsx';
 import Scheduled from './pages/Scheduled.jsx';
+import RelayPools from './pages/RelayPools.jsx';
 import RelayDrops from './pages/RelayDrops.jsx';
 import Review, { Success } from './pages/Review.jsx';
 import Claim from './pages/Claim.jsx';
@@ -23,6 +24,7 @@ const NAV = [
   { key: 'csv', label: 'CSV Upload', icon: Upload },
   { key: 'ai', label: 'AI', icon: Sparkles },
   { key: 'scheduled', label: 'Scheduled Payments', icon: CalendarDays },
+  { key: 'pools', label: 'RelayPools', icon: PiggyBank },
   { key: 'drops', label: 'RelayDrops', icon: Gift },
 ];
 
@@ -32,6 +34,7 @@ const PAGE_TITLES = {
   csv: 'CSV Upload',
   ai: 'AI Draft',
   scheduled: 'Scheduled Payments',
+  pools: 'RelayPools',
   drops: 'RelayDrops',
 };
 
@@ -159,7 +162,7 @@ function Landing({ enter }) {
             <div className="proof-row"><span>Contract</span><a className="mono" href={addressUrl(RELAYPAY_ADDRESS)} target="_blank" rel="noreferrer">{short(RELAYPAY_ADDRESS)} <ExternalLink size={12} /></a></div>
             <div className="proof-row"><span>Token</span><b>tUSD8, 6 decimals</b></div>
             <div className="proof-row"><span>Latest block</span><b className="mono">{blockNumber ? blockNumber.toString() : '...'}</b></div>
-            <div className="proof-row"><span>Contract tests</span><b>27 / 27 passing</b></div>
+            <div className="proof-row"><span>Contract tests</span><b>40 / 40 passing</b></div>
           </div>
         </div>
       </section>
@@ -171,7 +174,8 @@ function Landing({ enter }) {
           ['02', 'CSV Upload', 'Drop in a spreadsheet export. Bad rows are flagged with reasons before anything is signed.'],
           ['03', 'AI Draft', 'Describe the payments in plain words. The AI page drafts the batch, you review and sign. The AI never pays and never signs.'],
           ['04', 'Scheduled Payments', 'Put a whole batch on a schedule. Your agent pays it at the due time inside onchain caps you set. Cancel or revoke any time.'],
-          ['05', 'RelayDrops', 'Lock tUSD8 in escrow and share one claim link. Each listed wallet claims its own share before the deadline.'],
+          ['05', 'RelayPools', 'Group pools with rules frozen onchain. Committee pools rotate the pot like the committee system, with a locked deposit covering a missed cycle and defaulters recorded onchain. Goal pools collect toward one target. Joining is a signed consent, and the rules sit above the join button.'],
+          ['06', 'RelayDrops', 'Lock tUSD8 in escrow and share one claim link. Each listed wallet claims its own share before the deadline.'],
         ].map(([n, title, desc]) => (
           <div className="feature-row" key={n}>
             <span className="feature-num">[ {n} ]</span>
@@ -302,6 +306,7 @@ export default function App() {
               {view === 'csv' && <CsvUpload startFlow={startFlow} />}
               {view === 'ai' && <AiPage startFlow={startFlow} />}
               {view === 'scheduled' && <Scheduled />}
+              {view === 'pools' && <RelayPools />}
               {view === 'drops' && <RelayDrops startFlow={startFlow} />}
             </>
           )}
