@@ -5,7 +5,7 @@ import {
 } from 'lucide-react';
 import { useAccount, useConnect, useDisconnect, useChainId, useSwitchChain } from 'wagmi';
 import { injected } from 'wagmi/connectors';
-import { CHAIN_ID, RELAYPAY_ADDRESS, addressUrl } from './config.js';
+import { CHAIN_ID, RELAYPAY_ADDRESS, RELAYPOOLS_ADDRESS, POOLS_DEPLOYED, TUSD8_ADDRESS, addressUrl, txUrl } from './config.js';
 import { useChainStats } from './hooks.js';
 import { useDraft, short } from './lib.jsx';
 import Dashboard from './pages/Dashboard.jsx';
@@ -159,8 +159,13 @@ function Landing({ enter }) {
               <span className="live-dot">Live</span>
             </div>
             <div className="proof-row"><span>Network</span><b>Aevum Testnet, chain 44005</b></div>
-            <div className="proof-row"><span>Contract</span><a className="mono" href={addressUrl(RELAYPAY_ADDRESS)} target="_blank" rel="noreferrer">{short(RELAYPAY_ADDRESS)} <ExternalLink size={12} /></a></div>
-            <div className="proof-row"><span>Token</span><b>tUSD8, 6 decimals</b></div>
+            <div className="proof-row"><span>Payments contract</span><a className="mono" href={addressUrl(RELAYPAY_ADDRESS)} target="_blank" rel="noreferrer">{short(RELAYPAY_ADDRESS)} <ExternalLink size={12} /></a></div>
+            <div className="proof-row"><span>Pools contract</span>{POOLS_DEPLOYED
+              ? <a className="mono" href={addressUrl(RELAYPOOLS_ADDRESS)} target="_blank" rel="noreferrer">{short(RELAYPOOLS_ADDRESS)} <ExternalLink size={12} /></a>
+              : <b>Deploying on Aevum Testnet</b>}</div>
+            <div className="proof-row"><span>Token</span><a className="mono" href={addressUrl(TUSD8_ADDRESS)} target="_blank" rel="noreferrer">tUSD8, 6 decimals <ExternalLink size={12} /></a></div>
+            <div className="proof-row"><span>Deploy tx</span><a className="mono" href={txUrl('0xb72fb4bb183b9dd4642685f9b94099a123656e09ed7f0184f13dc4057dba6e3c')} target="_blank" rel="noreferrer">0xb72f...6e3c <ExternalLink size={12} /></a></div>
+            <div className="proof-row"><span>First batch paid</span><a className="mono" href={txUrl('0x279266faf1704e739e4c9db5dbaa361de604cabb45cda174fe32c98ec922428f')} target="_blank" rel="noreferrer">0x2792...428f <ExternalLink size={12} /></a></div>
             <div className="proof-row"><span>Latest block</span><b className="mono">{blockNumber ? blockNumber.toString() : '...'}</b></div>
             <div className="proof-row"><span>Contract tests</span><b>40 / 40 passing</b></div>
           </div>

@@ -78,6 +78,11 @@ export default function Scheduled() {
                 <span>Owner-set limit <b>{fmt(agent.totalCap)} {TOKEN_SYMBOL}</b></span>
               </div>
             </div>
+            <p className="fine-print">
+              The rule, in one line: under these caps the agent pays on its own at the due
+              time. Over a cap it cannot pay at all. The agent can never change these
+              limits, only you can, and revoking stops it at once.
+            </p>
             <div className="alert warning">
               <AlertTriangle size={16} />
               Revoking stops every pending schedule from executing. The schedules stay onchain, they just can no longer be paid by the agent.

@@ -150,6 +150,17 @@ function PoolCard({ pool, address, allowance, refreshAllowance, refetch }) {
         ))}
       </div>
 
+      {isCommittee && details.length > 0 && (
+        <p className="fine-print">
+          Payout order: {details.map((d, i) => `${i + 1}. ${short(d.address)}`).join('  ·  ')}
+          {pool.status === 1 && (() => {
+            const active = details.filter((d) => d.info?.joined && !d.info?.removed);
+            const next = active[pool.currentCycle];
+            return next ? <> · This cycle's pot goes to <b className="mono">{short(next.address)}</b></> : null;
+          })()}
+        </p>
+      )}
+
       {error && <div className="alert error"><XCircle size={16} /> {error}</div>}
 
       <div className="batch-actions">
@@ -331,6 +342,15 @@ export default function RelayPools() {
             {busy === 'committee' ? <Loader2 size={15} className="spin" /> : <PiggyBank size={15} />} Create committee pool <ArrowRight size={15} />
           </button>
         </div>
+        {!cParsed.error && cAmt !== null && cAmt > 0n && cParsed.list.length >= 3 && (
+          <div className="network-detail" style={{ marginTop: 12 }}>
+            <span>Members</span><b>{cParsed.list.length}</b>
+            <span>Each pays per cycle</span><b>{fmt(cAmt)} {TOKEN_SYMBOL}</b>
+            <span>Pot each cycle</span><b>{fmt(cAmt * BigInt(cParsed.list.length))} {TOKEN_SYMBOL}</b>
+            <span>Deposit locked per member</span><b>{fmt(cAmt)} {TOKEN_SYMBOL}, back at the end unless it covers a miss</b>
+            <span>Cycles</span><b>{cParsed.list.length}, one pot per member</b>
+          </div>
+        )}
         {done === 'committee' && <div className="alert success"><CheckCircle2 size={16} /> Committee pool created. Invited members can now sign their consent and join below.</div>}
       </div>
 
@@ -379,6 +399,15 @@ export default function RelayPools() {
             {busy === 'goal' ? <Loader2 size={15} className="spin" /> : <Target size={15} />} Create goal pool <ArrowRight size={15} />
           </button>
         </div>
+        {!gParsed.error && goalAmt !== null && goalAmt > 0n && gParsed.list.length >= 3 && (
+          <div className="network-detail" style={{ marginTop: 12 }}>
+            <span>Members</span><b>{gParsed.list.length}</b>
+            <span>Goal</span><b>{fmt(goalAmt)} {TOKEN_SYMBOL}</b>
+            <span>Contributions</span><b>{gFlexible ? 'Flexible, any amount' : `Fixed ${fixedAmt !== null && fixedAmt > 0n ? fmt(fixedAmt) : '...'} ${TOKEN_SYMBOL} each`}</b>
+            <span>If the goal is missed</span><b>{gRefund ? 'Members withdraw their own refunds' : 'Creator claims what was collected'}</b>
+            {gDeadline && <><span>Deadline</span><b>{fmtDateTime(deadlineTs)}</b></>}
+          </div>
+        )}
         {done === 'goal' && <div className="alert success"><CheckCircle2 size={16} /> Goal pool created. Invited members can now sign their consent and join below.</div>}
       </div>
 
