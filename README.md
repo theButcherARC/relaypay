@@ -91,8 +91,10 @@ Contract address: `0x2E98ceB86D7601FD417D2937D1DcB543C12B7196`
 ([explorer](https://explorer-test.qday.info/address/0x2E98ceB86D7601FD417D2937D1DcB543C12B7196)),
 deployed 20 Nov 2026, deploy tx
 `0xb72fb4bb183b9dd4642685f9b94099a123656e09ed7f0184f13dc4057dba6e3c`.
-RelayPools address: pending deployment (contract written and tested,
-deploy in progress). Note: explorer contract verification has been
+RelayPools address: `0x01cF8C908eBC6b908E22bCb941eC008BE6D85B7e`,
+deployed 5 Dec 2026, deploy tx
+`0x5db1bffed3f4e9990d3ebe7c43d115cac89087b9b9c6f9ba35a7112b5d41b384`.
+Note: explorer contract verification has been
 reported working by other builders in this program; verification of
 both contracts will be attempted, and until it succeeds the full source
 is in this repo under `contracts/src/`.

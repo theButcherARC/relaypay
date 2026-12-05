@@ -42,8 +42,11 @@ other: team payroll and freelancer payouts (batch), recurring obligations
   https://explorer-test.qday.info/address/0x2E98ceB86D7601FD417D2937D1DcB543C12B7196
   Deploy tx:
   https://explorer-test.qday.info/tx/0xb72fb4bb183b9dd4642685f9b94099a123656e09ed7f0184f13dc4057dba6e3c
-- RelayPools contract: PENDING DEPLOY (written and tested, deploy in
-  progress; address and deploy tx land here)
+- RelayPools contract: 0x01cF8C908eBC6b908E22bCb941eC008BE6D85B7e
+  https://explorer-test.qday.info/address/0x01cF8C908eBC6b908E22bCb941eC008BE6D85B7e
+  Deploy tx:
+  https://explorer-test.qday.info/tx/0x5db1bffed3f4e9990d3ebe7c43d115cac89087b9b9c6f9ba35a7112b5d41b384
+  (deployed 5 Dec 2026; token() verified onchain as tUSD8)
 - Tests: 40 of 40 Foundry tests passing (27 payments, 13 pools).
   Run them: `cd contracts && forge test`
 - Agent safety model: the scheduled-payments agent acts only inside
