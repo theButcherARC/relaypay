@@ -71,5 +71,5 @@ RelayPools covers it.
 
 - Aevum Testnet only. No mainnet deployment is claimed.
 - No ERC-8004: it is not available for external use in this program.
-- Explorer source verification will be attempted for both contracts; until
-  it succeeds, the full source is public in this repo.
+- Both contracts are verified on the explorer (source published,
+  5 Dec 2026), and the full source is public in this repo.

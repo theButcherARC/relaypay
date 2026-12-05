@@ -94,10 +94,9 @@ deployed 20 Nov 2026, deploy tx
 RelayPools address: `0x01cF8C908eBC6b908E22bCb941eC008BE6D85B7e`,
 deployed 5 Dec 2026, deploy tx
 `0x5db1bffed3f4e9990d3ebe7c43d115cac89087b9b9c6f9ba35a7112b5d41b384`.
-Note: explorer contract verification has been
-reported working by other builders in this program; verification of
-both contracts will be attempted, and until it succeeds the full source
-is in this repo under `contracts/src/`.
+Both contracts are verified on the explorer (source published, 5 Dec
+2026): RelayPay and RelayPools show as verified at their addresses
+above. The full source is also in this repo under `contracts/src/`.
 
 ## Real-world utility
 
