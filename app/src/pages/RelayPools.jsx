@@ -1,7 +1,7 @@
 import React, { useMemo, useState } from 'react';
 import {
   PiggyBank, Users, Target, Loader2, XCircle, CheckCircle2, ShieldCheck,
-  AlertTriangle, ArrowRight, ExternalLink, Lock,
+  AlertTriangle, ArrowRight, ExternalLink, Lock, ListOrdered, Repeat, CalendarDays,
 } from 'lucide-react';
 import { useAccount, usePublicClient, useReadContract, useWriteContract } from 'wagmi';
 import { fmt, parseAmount, short, isValidAddress, checksum, useNow, timeLeft, fmtDateTime, ProgressRing } from '../lib.jsx';
@@ -91,6 +91,7 @@ function PoolCard({ pool, address, allowance, refreshAllowance, refetch }) {
   return (
     <div className="panel">
       <div className="panel-head">
+        <span className="row-chip head-chip">{isCommittee ? <PiggyBank size={18} /> : <Target size={18} />}</span>
         <div>
           <span className="pool-type">{isCommittee ? 'Committee pool' : 'Goal pool'}</span>
           <h3>
@@ -313,7 +314,12 @@ export default function RelayPools() {
 
   const cParsed = useMemo(() => parseMembers(cMembers), [cMembers]);
   const gParsed = useMemo(() => parseMembers(gMembers), [gMembers]);
+  // Display-only derivations for the live summary cards: how many member
+  // lines are typed, and the committee pot they make per cycle.
+  const cLineCount = cMembers.split(/[\n,]+/).map((s) => s.trim()).filter(Boolean).length;
+  const gLineCount = gMembers.split(/[\n,]+/).map((s) => s.trim()).filter(Boolean).length;
   const cAmt = parseAmount(cAmount);
+  const cPot = cAmt !== null && cAmt > 0n ? cAmt * BigInt(cLineCount) : 0n;
   const goalAmt = parseAmount(gGoal);
   const fixedAmt = parseAmount(gFixed);
   const deadlineTs = gDeadline ? Math.floor(new Date(gDeadline).getTime() / 1000) : 0;
@@ -358,6 +364,7 @@ export default function RelayPools() {
 
       <div className="panel">
         <div className="panel-head">
+          <span className="row-chip head-chip"><PiggyBank size={18} /></span>
           <div>
             <h3>Create a committee pool</h3>
             <p>
@@ -370,37 +377,46 @@ export default function RelayPools() {
           </div>
           <span className="status-pill"><Users size={14} /> Rotation</span>
         </div>
-        <label className="field-label">Member wallet addresses, one per line (3 to 20, include your own if you are taking part)
-          <textarea value={cMembers} onChange={(e) => setCMembers(e.target.value)} placeholder={'0x...\n0x...\n0x...'} />
-        </label>
-        {cMembers && cParsed.error && <p className="fine-print">{cParsed.error}</p>}
-        <div className="batch-actions">
-          <label className="field-label inline">Amount per member per cycle ({TOKEN_SYMBOL})
-            <input type="text" inputMode="decimal" placeholder="0.00" value={cAmount} onChange={(e) => setCAmount(e.target.value)} />
-          </label>
-          <label className="field-label inline">Cycle length
-            <select value={cCycle} onChange={(e) => setCCycle(Number(e.target.value))}>
-              {CYCLE_OPTIONS.map(([s, label]) => <option key={s} value={s}>{label}</option>)}
-            </select>
-          </label>
-          <button className="btn btn-primary" disabled={!committeeValid || !!busy} onClick={() => create('committee')}>
-            {busy === 'committee' ? <Loader2 size={15} className="spin" /> : <PiggyBank size={15} />} Create committee pool <ArrowRight size={15} />
-          </button>
-        </div>
-        {!cParsed.error && cAmt !== null && cAmt > 0n && cParsed.list.length >= 3 && (
-          <div className="network-detail" style={{ marginTop: 12 }}>
-            <span>Members</span><b>{cParsed.list.length}</b>
-            <span>Each pays per cycle</span><b>{fmt(cAmt)} {TOKEN_SYMBOL}</b>
-            <span>Pot each cycle</span><b>{fmt(cAmt * BigInt(cParsed.list.length))} {TOKEN_SYMBOL}</b>
-            <span>Deposit locked per member</span><b>{fmt(cAmt)} {TOKEN_SYMBOL}, back at the end unless it covers a miss</b>
-            <span>Cycles</span><b>{cParsed.list.length}, one pot per member</b>
+        <div className="form-split">
+          <div className="form-main">
+            <label className="field-label">Member wallet addresses, one per line (3 to 20, include your own if you are taking part)
+              <textarea value={cMembers} onChange={(e) => setCMembers(e.target.value)} placeholder={'0x...\n0x...\n0x...'} />
+            </label>
+            {cMembers && cParsed.error && <p className="fine-print">{cParsed.error}</p>}
+            <div className="field-grid">
+              <label className="field-label">Amount per member per cycle ({TOKEN_SYMBOL})
+                <input type="text" inputMode="decimal" placeholder="0.00" value={cAmount} onChange={(e) => setCAmount(e.target.value)} />
+              </label>
+              <label className="field-label">Cycle length
+                <select value={cCycle} onChange={(e) => setCCycle(Number(e.target.value))}>
+                  {CYCLE_OPTIONS.map(([s, label]) => <option key={s} value={s}>{label}</option>)}
+                </select>
+              </label>
+            </div>
+            <div>
+              <button className="btn btn-primary" disabled={!committeeValid || !!busy} onClick={() => create('committee')}>
+                {busy === 'committee' ? <Loader2 size={15} className="spin" /> : <PiggyBank size={15} />} Create committee pool <ArrowRight size={15} />
+              </button>
+            </div>
           </div>
-        )}
+          <aside className="form-summary">
+            <span className="form-summary-label">Pot each cycle</span>
+            <strong className="form-summary-figure">{fmt(cPot)} <small>{TOKEN_SYMBOL}</small></strong>
+            <ul className="form-summary-lines">
+              <li><Users size={15} /> <span><b>{cLineCount}</b> member{cLineCount === 1 ? '' : 's'} listed</span></li>
+              <li><PiggyBank size={15} /> <span>Each pays <b>{cAmt !== null && cAmt > 0n ? fmt(cAmt) : '0'} {TOKEN_SYMBOL}</b> per cycle</span></li>
+              <li><Lock size={15} /> <span>Deposit locked per member: <b>{cAmt !== null && cAmt > 0n ? fmt(cAmt) : '0'} {TOKEN_SYMBOL}</b>, back at the end unless it covers a miss</span></li>
+              <li><ListOrdered size={15} /> <span>The whole pot goes to one member each cycle, in list order</span></li>
+              <li><Repeat size={15} /> <span><b>{cLineCount}</b> cycles, one pot per member</span></li>
+            </ul>
+          </aside>
+        </div>
         {done === 'committee' && <div className="alert success" role="status"><CheckCircle2 size={20} /><div><b>Committee pool created</b><p>Invited members can now sign their consent and join below.</p></div></div>}
       </div>
 
       <div className="panel">
         <div className="panel-head">
+          <span className="row-chip head-chip"><Target size={18} /></span>
           <div>
             <h3>Create a goal pool</h3>
             <p>
@@ -412,53 +428,61 @@ export default function RelayPools() {
           </div>
           <span className="status-pill"><Target size={14} /> Goal</span>
         </div>
-        <label className="field-label">Member wallet addresses, one per line (3 to 20)
-          <textarea value={gMembers} onChange={(e) => setGMembers(e.target.value)} placeholder={'0x...\n0x...\n0x...'} />
-        </label>
-        {gMembers && gParsed.error && <p className="fine-print">{gParsed.error}</p>}
-        <div className="batch-actions">
-          <label className="field-label inline">Goal ({TOKEN_SYMBOL})
-            <input type="text" inputMode="decimal" placeholder="0.00" value={gGoal} onChange={(e) => setGGoal(e.target.value)} />
-          </label>
-          <label className="field-label inline">Contributions
-            <select value={gFlexible ? 'flex' : 'fixed'} onChange={(e) => setGFlexible(e.target.value === 'flex')}>
-              <option value="flex">Flexible, any amount</option>
-              <option value="fixed">Fixed amount each</option>
-            </select>
-          </label>
-          {!gFlexible && (
-            <label className="field-label inline">Fixed amount ({TOKEN_SYMBOL})
-              <input type="text" inputMode="decimal" placeholder="0.00" value={gFixed} onChange={(e) => setGFixed(e.target.value)} />
+        <div className="form-split">
+          <div className="form-main">
+            <label className="field-label">Member wallet addresses, one per line (3 to 20)
+              <textarea value={gMembers} onChange={(e) => setGMembers(e.target.value)} placeholder={'0x...\n0x...\n0x...'} />
             </label>
-          )}
-          <label className="field-label inline">If the goal is missed
-            <select value={gRefund ? 'refund' : 'norefund'} onChange={(e) => setGRefund(e.target.value === 'refund')}>
-              <option value="refund">Members get refunds</option>
-              <option value="norefund">No refund, creator claims</option>
-            </select>
-          </label>
-          <label className="field-label inline">Deadline
-            <input type="datetime-local" value={gDeadline} onChange={(e) => setGDeadline(e.target.value)} />
-          </label>
-          <button className="btn btn-primary" disabled={!goalValid || !!busy} onClick={() => create('goal')}>
-            {busy === 'goal' ? <Loader2 size={15} className="spin" /> : <Target size={15} />} Create goal pool <ArrowRight size={15} />
-          </button>
-        </div>
-        {!gParsed.error && goalAmt !== null && goalAmt > 0n && gParsed.list.length >= 3 && (
-          <div className="network-detail" style={{ marginTop: 12 }}>
-            <span>Members</span><b>{gParsed.list.length}</b>
-            <span>Goal</span><b>{fmt(goalAmt)} {TOKEN_SYMBOL}</b>
-            <span>Contributions</span><b>{gFlexible ? 'Flexible, any amount' : `Fixed ${fixedAmt !== null && fixedAmt > 0n ? fmt(fixedAmt) : '...'} ${TOKEN_SYMBOL} each`}</b>
-            <span>If the goal is missed</span><b>{gRefund ? 'Members withdraw their own refunds' : 'Creator claims what was collected'}</b>
-            {gDeadline && <><span>Deadline</span><b>{fmtDateTime(deadlineTs)}</b></>}
+            {gMembers && gParsed.error && <p className="fine-print">{gParsed.error}</p>}
+            <div className="field-grid">
+              <label className="field-label">Goal ({TOKEN_SYMBOL})
+                <input type="text" inputMode="decimal" placeholder="0.00" value={gGoal} onChange={(e) => setGGoal(e.target.value)} />
+              </label>
+              <label className="field-label">Contributions
+                <select value={gFlexible ? 'flex' : 'fixed'} onChange={(e) => setGFlexible(e.target.value === 'flex')}>
+                  <option value="flex">Flexible, any amount</option>
+                  <option value="fixed">Fixed amount each</option>
+                </select>
+              </label>
+              {!gFlexible && (
+                <label className="field-label">Fixed amount ({TOKEN_SYMBOL})
+                  <input type="text" inputMode="decimal" placeholder="0.00" value={gFixed} onChange={(e) => setGFixed(e.target.value)} />
+                </label>
+              )}
+              <label className="field-label">If the goal is missed
+                <select value={gRefund ? 'refund' : 'norefund'} onChange={(e) => setGRefund(e.target.value === 'refund')}>
+                  <option value="refund">Members get refunds</option>
+                  <option value="norefund">No refund, creator claims</option>
+                </select>
+              </label>
+              <label className="field-label">Deadline
+                <input type="datetime-local" value={gDeadline} onChange={(e) => setGDeadline(e.target.value)} />
+              </label>
+            </div>
+            <div>
+              <button className="btn btn-primary" disabled={!goalValid || !!busy} onClick={() => create('goal')}>
+                {busy === 'goal' ? <Loader2 size={15} className="spin" /> : <Target size={15} />} Create goal pool <ArrowRight size={15} />
+              </button>
+            </div>
           </div>
-        )}
+          <aside className="form-summary">
+            <span className="form-summary-label">Goal</span>
+            <strong className="form-summary-figure">{fmt(goalAmt ?? 0n)} <small>{TOKEN_SYMBOL}</small></strong>
+            <ul className="form-summary-lines">
+              <li><Users size={15} /> <span><b>{gLineCount}</b> member{gLineCount === 1 ? '' : 's'} listed</span></li>
+              <li><PiggyBank size={15} /> <span>Contributions: <b>{gFlexible ? 'flexible, any amount' : `fixed ${fixedAmt !== null && fixedAmt > 0n ? fmt(fixedAmt) : '0'} ${TOKEN_SYMBOL} each`}</b></span></li>
+              <li><ShieldCheck size={15} /> <span>{gRefund ? 'If the goal is missed, members withdraw their own refunds' : 'If the goal is missed, the creator claims what was collected'}</span></li>
+              <li><CalendarDays size={15} /> <span>Deadline: <b>{gDeadline ? fmtDateTime(deadlineTs) : 'not set yet'}</b></span></li>
+            </ul>
+          </aside>
+        </div>
         {done === 'goal' && <div className="alert success" role="status"><CheckCircle2 size={20} /><div><b>Goal pool created</b><p>Invited members can now sign their consent and join below.</p></div></div>}
       </div>
 
       {error && <div className="alert error" role="alert"><XCircle size={20} /><div><b>Something went wrong</b><p>{error}</p></div></div>}
 
       <div className="panel-head" style={{ marginTop: 6 }}>
+        <span className="row-chip head-chip"><PiggyBank size={18} /></span>
         <div><span className="card-label">Your pools</span><h3 style={{ fontSize: 17 }}>My pools</h3></div>
       </div>
       {isConnected && pools.length > 0 && (

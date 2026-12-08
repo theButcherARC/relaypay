@@ -1,10 +1,10 @@
 import React from 'react';
 import { Plus, Trash2, AlertCircle } from 'lucide-react';
-import { newRow, validateBatch, fmt } from '../lib.jsx';
-import { TOKEN_SYMBOL, MAX_BATCH } from '../config.js';
+import { newRow, validateBatch } from '../lib.jsx';
+import { MAX_BATCH } from '../config.js';
 
 export default function BatchEditor({ rows, setRows, showLabel = true }) {
-  const { errors, total } = validateBatch(rows);
+  const { errors } = validateBatch(rows);
 
   const update = (id, key, value) =>
     setRows(rows.map((r) => (r.id === id ? { ...r, [key]: value } : r)));
@@ -15,14 +15,15 @@ export default function BatchEditor({ rows, setRows, showLabel = true }) {
     <div>
       <div className="editor-head">
         <span>Recipient address</span>
-        <span>Amount ({TOKEN_SYMBOL})</span>
+        <span>Amount</span>
         {showLabel && <span>Label (optional)</span>}
         <span />
       </div>
       {rows.map((r) => (
-        <div key={r.id}>
+        <div key={r.id} className={`editor-card${errors.has(r.id) ? ' has-error' : ''}`}>
           <div className="editor-row">
             <input
+              type="text"
               value={r.address}
               onChange={(e) => update(r.id, 'address', e.target.value)}
               placeholder="0x..."
@@ -39,6 +40,7 @@ export default function BatchEditor({ rows, setRows, showLabel = true }) {
             />
             {showLabel && (
               <input
+                type="text"
                 value={r.label}
                 onChange={(e) => update(r.id, 'label', e.target.value)}
                 placeholder="e.g. Design invoice"
@@ -60,9 +62,6 @@ export default function BatchEditor({ rows, setRows, showLabel = true }) {
         <span className="editor-counts">
           {rows.length} recipient{rows.length === 1 ? '' : 's'}
           {errors.size > 0 && <> · <span className="fix-count">{errors.size} need{errors.size === 1 ? 's' : ''} fixing</span></>}
-        </span>
-        <span className="editor-total">
-          Total <strong>{fmt(total)} {TOKEN_SYMBOL}</strong>
         </span>
       </div>
     </div>

@@ -1,7 +1,7 @@
 import React, { useMemo, useState } from 'react';
 import {
   Gift, ArrowRight, Copy, Check, RotateCcw, Loader2, XCircle, ExternalLink, Lock,
-  Upload, FileSpreadsheet, Download, AlertCircle, CheckCircle2,
+  Upload, FileSpreadsheet, Download, AlertCircle, CheckCircle2, Users, Clock,
 } from 'lucide-react';
 import { useAccount, usePublicClient, useWriteContract } from 'wagmi';
 import BatchEditor from '../components/BatchEditor.jsx';
@@ -22,7 +22,7 @@ const DROP_SAMPLE = `address,amount,label
 export default function RelayDrops({ startFlow }) {
   const { address, isConnected } = useAccount();
   const { rows, setRows, setSource } = useDraft();
-  const { valid, total } = validateBatch(rows);
+  const { valid, total, errors } = validateBatch(rows);
   const [deadlineStr, setDeadlineStr] = useState('');
   const deadline = deadlineStr ? Math.floor(new Date(deadlineStr).getTime() / 1000) : 0;
   const deadlineValid = deadline > Math.floor(Date.now() / 1000);
@@ -100,6 +100,7 @@ export default function RelayDrops({ startFlow }) {
           { label: 'Sign', state: 'todo' },
         ]} />
         <div className="panel-head">
+          <span className="row-chip head-chip"><Gift size={18} /></span>
           <div>
             <h3>Create a drop</h3>
             <p>
@@ -110,6 +111,8 @@ export default function RelayDrops({ startFlow }) {
           </div>
           <span className="status-pill"><Gift size={14} /> Escrow</span>
         </div>
+        <div className="form-split">
+        <div className="form-main">
         <div className="seg-toggle" role="tablist" aria-label="How to build the recipient list">
           <button type="button" role="tab" aria-selected={dropMode === 'manual'} className={dropMode === 'manual' ? 'active' : ''} onClick={() => setDropMode('manual')}>Add manually</button>
           <button type="button" role="tab" aria-selected={dropMode === 'csv'} className={dropMode === 'csv' ? 'active' : ''} onClick={() => setDropMode('csv')}>Upload CSV</button>
@@ -167,7 +170,7 @@ export default function RelayDrops({ startFlow }) {
           )}
         </div>
         <div className="batch-actions">
-          <label className="field-label inline">Claim deadline
+          <label className="field-label">Claim deadline
             <input type="datetime-local" value={deadlineStr} onChange={(e) => setDeadlineStr(e.target.value)} />
           </label>
           {/* .sticky-actions: display:contents on desktop, the one fixed
@@ -184,6 +187,18 @@ export default function RelayDrops({ startFlow }) {
           </div>
           {!deadlineValid && <p className="fine-print">Pick a claim deadline in the future.</p>}
         </div>
+        </div>
+        <aside className="form-summary">
+          <span className="form-summary-label">Locked in escrow</span>
+          <strong className="form-summary-figure">{fmt(total)} <small>{TOKEN_SYMBOL}</small></strong>
+          <ul className="form-summary-lines">
+            <li><Users size={15} /> <span><b>{rows.length}</b> listed wallet{rows.length === 1 ? '' : 's'} can claim</span></li>
+            <li><CheckCircle2 size={15} /> <span><b>{rows.length - errors.size}</b> ready, {errors.size} need{errors.size === 1 ? 's' : ''} fixing</span></li>
+            <li><Clock size={15} /> <span>Claims close: <b>{deadlineValid ? fmtDateTime(deadline) : 'pick a deadline'}</b></span></li>
+            <li><Lock size={15} /> <span>Whatever stays unclaimed after the deadline comes back to you</span></li>
+          </ul>
+        </aside>
+        </div>
       </div>
 
       {isConnected && drops.length > 0 && (
@@ -195,7 +210,7 @@ export default function RelayDrops({ startFlow }) {
       )}
 
       <div className="panel table-panel">
-        <div className="panel-head"><div><span className="card-label">Your drops</span><h3>My drops</h3><p>Claimed and unclaimed, per drop.</p></div></div>
+        <div className="panel-head"><span className="row-chip head-chip"><Gift size={18} /></span><div><span className="card-label">Your drops</span><h3>My drops</h3><p>Claimed and unclaimed, per drop.</p></div></div>
         {error && <div className="alert error" role="alert"><XCircle size={20} /><div><b>Something went wrong</b><p>{error}</p></div></div>}
         {!isConnected ? (
           <div className="empty-state compact"><Gift /><b>Connect your wallet</b><span>Drops you created will show here.</span></div>

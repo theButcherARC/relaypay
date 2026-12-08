@@ -316,7 +316,7 @@ export default function Review({ flow, rows, onBack, onDone }) {
             them, move funds anywhere else, or exceed the caps. You can revoke it any time.
           </p>
           <label className="field-label">Agent wallet address
-            <input value={agentAddr} onChange={(e) => setAgentAddr(e.target.value)} placeholder="0x..." className="mono" spellCheck={false} />
+            <input type="text" value={agentAddr} onChange={(e) => setAgentAddr(e.target.value)} placeholder="0x..." className="mono" spellCheck={false} />
           </label>
           <p className="fine-print">Prefilled with the RelayPay agent, so scheduled batches run on their own. Change it only if you run your own agent.</p>
           <div className="field-grid">

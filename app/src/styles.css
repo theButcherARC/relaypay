@@ -1305,12 +1305,16 @@ textarea { resize: vertical; min-height: 96px; line-height: 1.5; }
 .app-shell .seg-toggle button { border-radius: 999px; }
 .app-shell .seg-toggle button.active { box-shadow: 0 1px 3px rgba(19, 26, 23, 0.10); }
 
-/* The editor totals bar becomes a floating pill bar. */
+/* The editor footer (Add recipient + counts) is plain in-flow content.
+   It used to be a floating pill bar, but on short desktop pages it
+   floated over the BatchActions card below it. The batch totals now
+   live in the BatchActions header row and the page summary cards, so
+   nothing in the editor floats. */
 .app-shell .editor-actions {
-  position: sticky; bottom: 14px; z-index: 5;
-  background: var(--surface); border: 1px solid var(--hairline);
-  border-radius: 999px; box-shadow: var(--shadow-lift);
-  padding: 8px 10px 8px 20px;
+  position: static;
+  background: transparent; border: none; border-top: 1px solid var(--hairline-2);
+  border-radius: 0; box-shadow: none;
+  margin: 16px 0 0; padding: 14px 2px 0;
 }
 
 /* Bars grow to their value on mount (600-800ms, house easing). */
@@ -1451,4 +1455,169 @@ textarea { resize: vertical; min-height: 96px; line-height: 1.5; }
   /* The step indicator fits on one line on a 390px screen. */
   .step-indicator { flex-wrap: nowrap; gap: 5px; font-size: 12px; margin-bottom: 14px; }
   .step-indicator .step-item { gap: 4px; white-space: nowrap; }
+}
+
+
+/* ================= INTERIOR PASS (Ledra-grade page interiors) =================
+   The shell already spoke Ledra; now the page interiors do too. Three
+   moves: a filled form system (soft fill, one border, one ring, labels
+   above fields), a form + live summary split inside every create card,
+   and recipient editor rows as individual soft sub-cards so borders,
+   error states and focus rings never collide. Scoped to .app-shell:
+   the landing and the claim page keep their own language. */
+
+/* ---------- form system ---------- */
+.app-shell input[type='text'], .app-shell input[type='number'],
+.app-shell input[type='datetime-local'], .app-shell textarea, .app-shell select {
+  background: #f4f7f6;
+  border: 1px solid transparent;
+  border-radius: 13px;
+  min-height: 48px;
+  padding: 12px 14px;
+  font-size: 15px;
+}
+.app-shell textarea { min-height: 96px; }
+.app-shell input[type='text']:focus, .app-shell input[type='number']:focus,
+.app-shell input[type='datetime-local']:focus, .app-shell textarea:focus, .app-shell select:focus {
+  background: var(--surface);
+  border-color: var(--teal);
+  box-shadow: 0 0 0 3px rgba(13, 148, 136, 0.16);
+}
+/* One focus line only: on fields the ring does the job, so the global
+   focus-visible outline stands down instead of stacking a second line
+   on the same edge. Buttons and links keep the outline. */
+.app-shell input:focus-visible, .app-shell textarea:focus-visible, .app-shell select:focus-visible {
+  outline: none;
+}
+/* Error fields: a soft red fill and one red border. On focus the ring
+   turns red too, it never fights the teal ring and never doubles up. */
+.app-shell input.input-error {
+  background: #fdf1f0;
+  border-color: rgba(207, 51, 51, 0.55);
+}
+.app-shell input[type='text'].input-error:focus, .app-shell input[type='number'].input-error:focus {
+  background: #fdf1f0;
+  border-color: rgba(207, 51, 51, 0.75);
+  box-shadow: 0 0 0 3px rgba(207, 51, 51, 0.15);
+}
+/* Labels sit above their fields, in ink. */
+.app-shell .field-label { color: var(--ink); gap: 8px; }
+
+/* ---------- section headers: tinted icon chip + title + line ---------- */
+.head-chip { width: 38px; height: 38px; border-radius: 12px; }
+.app-shell .panel-head > div { flex: 1; min-width: 0; }
+.app-shell .ai-heading > span {
+  width: 38px; height: 38px; border-radius: 12px; flex: none;
+  background: var(--teal-soft); color: var(--teal-deep);
+  align-items: center; justify-content: center; margin-top: 0;
+}
+
+/* ---------- form + summary split ---------- */
+.form-split { display: grid; grid-template-columns: 3fr 2fr; gap: 22px; align-items: start; }
+.form-main { min-width: 0; display: flex; flex-direction: column; gap: 20px; }
+.form-main > .batch-actions, .form-main > .seg-toggle, .form-main > .alert { margin-top: 0; margin-bottom: 0; }
+.form-main > .cap-bar { margin: 0; }
+
+.form-summary { background: #f2f7f5; border-radius: 18px; padding: 20px; }
+.form-summary-label {
+  display: block; font-size: 11px; font-weight: 700;
+  letter-spacing: 0.09em; text-transform: uppercase; color: var(--faint);
+  margin-bottom: 8px;
+}
+.form-summary-figure {
+  display: block; font-size: 27px; font-weight: 800; letter-spacing: -0.02em;
+  line-height: 1.15; font-variant-numeric: tabular-nums;
+}
+.form-summary-figure small { font-size: 14px; font-weight: 700; color: var(--muted); letter-spacing: 0; }
+.form-summary-lines {
+  list-style: none; margin: 16px 0 0; padding: 14px 0 0;
+  border-top: 1px solid var(--hairline);
+  display: flex; flex-direction: column; gap: 10px;
+}
+.form-summary-lines li {
+  display: flex; gap: 9px; align-items: flex-start;
+  font-size: 13.5px; line-height: 1.5; color: var(--ink-2);
+}
+.form-summary-lines svg { color: var(--teal); flex: none; margin-top: 2px; }
+.form-summary-lines b { font-weight: 700; color: var(--ink); }
+.form-summary-lines code {
+  font-family: 'JetBrains Mono', monospace; font-size: 12.5px; font-weight: 700; color: var(--ink);
+}
+.form-summary-btn { margin-top: 16px; }
+.form-steps {
+  list-style: none; counter-reset: form-step;
+  margin: 18px 0 0; padding: 14px 0 0; border-top: 1px solid var(--hairline);
+  display: flex; flex-direction: column; gap: 12px;
+}
+.form-steps li {
+  counter-increment: form-step;
+  display: flex; gap: 10px; align-items: flex-start;
+  font-size: 13.5px; line-height: 1.5; color: var(--ink-2);
+}
+.form-steps li::before {
+  content: counter(form-step); flex: none;
+  width: 22px; height: 22px; border-radius: 50%;
+  background: var(--teal-soft); color: var(--teal-deep);
+  font-size: 12px; font-weight: 800;
+  display: inline-flex; align-items: center; justify-content: center;
+}
+
+/* ---------- batch actions: totals header row ---------- */
+.app-shell .panel > .batch-actions { border-top: 1px solid var(--hairline-2); padding-top: 18px; }
+.actions-head {
+  flex: 0 0 100%;
+  display: flex; justify-content: space-between; align-items: flex-end;
+  gap: 12px; flex-wrap: wrap;
+  padding-bottom: 14px; margin-bottom: 16px;
+  border-bottom: 1px solid var(--hairline-2);
+}
+.actions-head-total span {
+  display: block; font-size: 11px; font-weight: 700;
+  letter-spacing: 0.09em; text-transform: uppercase; color: var(--faint);
+  margin-bottom: 4px;
+}
+.actions-head-total strong {
+  font-size: 23px; font-weight: 800; letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+}
+.actions-head-counts { font-size: 13.5px; color: var(--muted); font-weight: 600; }
+.actions-head-counts .fix-count { color: var(--bad); }
+.actions-row { display: contents; }
+
+/* ---------- recipient editor: one soft sub-card per row ---------- */
+.app-shell .editor-head {
+  text-transform: uppercase; letter-spacing: 0.07em;
+  font-size: 11px; font-weight: 700; color: var(--faint);
+  padding: 0 13px 8px;
+}
+.editor-card {
+  background: var(--raised-2); border: 1px solid var(--hairline-2);
+  border-radius: 15px; padding: 12px; margin-bottom: 12px;
+}
+.editor-card.has-error { background: #fdf8f6; border-color: rgba(207, 51, 51, 0.30); }
+.editor-card .editor-row { padding: 0; }
+/* Fields sit on white inside the tinted sub-card so the fill, the card
+   and the page never blur into one another. */
+.editor-card input[type='text'], .editor-card input[type='number'] { background: var(--surface); }
+.editor-card input.input-error { background: #fdf1f0; }
+/* The error message lives inside the same sub-card, under its field,
+   with real air above it, so it never crowds the next row. */
+.editor-card .row-error { padding: 9px 2px 1px; font-size: 13px; }
+
+/* ---------- AI draft preview: mini table + compact empty state ---------- */
+.mini-table tfoot td {
+  border-top: 1px solid var(--hairline); border-bottom: none;
+  padding-top: 12px; font-size: 14px; color: var(--ink);
+}
+.edit-toggle-row { margin-top: 14px; }
+.empty-state.mini { max-height: 220px; padding: 22px 12px; justify-content: center; }
+
+/* ---------- interior pass on mobile: the split stacks ---------- */
+@media (max-width: 900px) {
+  .form-split { grid-template-columns: 1fr; }
+  /* The fixed action bar already carries the total on mobile, so the
+     in-card totals header stands down: never two totals stacked. */
+  .actions-head { display: none; }
+  .form-summary { padding: 16px; }
+  .editor-card { padding: 10px; }
 }

@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import {
   CalendarDays, ShieldCheck, ShieldOff, XCircle, CheckCircle2, AlertTriangle,
-  ExternalLink, Loader2,
+  ExternalLink, Loader2, Wallet, Clock, PiggyBank,
 } from 'lucide-react';
 import { useAccount, usePublicClient, useWriteContract } from 'wagmi';
 import { TOKEN_SYMBOL } from '../config.js';
@@ -48,6 +48,7 @@ export default function Scheduled() {
     <>
       <div className="panel">
         <div className="panel-head">
+          <span className="row-chip head-chip"><ShieldCheck size={18} /></span>
           <div>
             <h3>Agent permission</h3>
             <p>The agent can only execute due batches inside limits you set onchain. It can never change them.</p>
@@ -59,40 +60,47 @@ export default function Scheduled() {
         {!isConnected ? (
           <div className="empty-state compact"><ShieldCheck /><b>Connect your wallet</b><span>Your agent permission will show here.</span></div>
         ) : agent?.isSet ? (
-          <>
-            <div className="network-detail">
-              <span>Agent</span><b className="mono">{short(agent.agent)}</b>
-              <span>Per-batch cap</span><b>{fmt(agent.perBatchCap)} {TOKEN_SYMBOL}</b>
-              <span>Total cap</span><b>{fmt(agent.totalCap)} {TOKEN_SYMBOL}</b>
-              <span>Spent so far</span><b>{fmt(agent.spent)} {TOKEN_SYMBOL}</b>
-              <span>Remaining</span><b>{fmt(agent.totalCap - agent.spent)} {TOKEN_SYMBOL}</b>
-              <span>Valid until</span><b>{fmtDateTime(Number(agent.validUntil))}</b>
-            </div>
-            <div className="cap-bar">
-              <div className="cap-bar-track">
-                <div
-                  className="cap-bar-fill"
-                  style={{ width: `${agent.totalCap > 0n ? Math.min(100, Number((agent.spent * 10000n) / agent.totalCap) / 100) : 0}%` }}
-                />
+          <div className="form-split">
+            <div className="form-main">
+              <div className="cap-bar">
+                <div className="cap-bar-track">
+                  <div
+                    className="cap-bar-fill"
+                    style={{ width: `${agent.totalCap > 0n ? Math.min(100, Number((agent.spent * 10000n) / agent.totalCap) / 100) : 0}%` }}
+                  />
+                </div>
+                <div className="cap-bar-labels">
+                  <span>Spent <b>{fmt(agent.spent)} {TOKEN_SYMBOL}</b></span>
+                  <span>Owner-set limit <b>{fmt(agent.totalCap)} {TOKEN_SYMBOL}</b></span>
+                </div>
               </div>
-              <div className="cap-bar-labels">
-                <span>Spent <b>{fmt(agent.spent)} {TOKEN_SYMBOL}</b></span>
-                <span>Owner-set limit <b>{fmt(agent.totalCap)} {TOKEN_SYMBOL}</b></span>
+              <p className="fine-print">
+                The rule, in one line: under these caps the agent pays on its own at the due
+                time. Over a cap it cannot pay at all. The agent can never change these
+                limits, only you can, and revoking stops it at once.
+              </p>
+              <div className="alert warning" role="status">
+                <AlertTriangle size={20} />
+                <div><b>Before you revoke</b><p>Revoking stops every pending schedule from executing. The schedules stay onchain, they just can no longer be paid by the agent.</p></div>
+              </div>
+              <div>
+                <button className="btn btn-danger" onClick={revoke} disabled={busy === 'revoke'}>
+                  {busy === 'revoke' ? <Loader2 size={15} className="spin" /> : <ShieldOff size={15} />} Revoke agent permission
+                </button>
               </div>
             </div>
-            <p className="fine-print">
-              The rule, in one line: under these caps the agent pays on its own at the due
-              time. Over a cap it cannot pay at all. The agent can never change these
-              limits, only you can, and revoking stops it at once.
-            </p>
-            <div className="alert warning" role="status">
-              <AlertTriangle size={20} />
-              <div><b>Before you revoke</b><p>Revoking stops every pending schedule from executing. The schedules stay onchain, they just can no longer be paid by the agent.</p></div>
-            </div>
-            <button className="btn btn-danger" onClick={revoke} disabled={busy === 'revoke'}>
-              {busy === 'revoke' ? <Loader2 size={15} className="spin" /> : <ShieldOff size={15} />} Revoke agent permission
-            </button>
-          </>
+            <aside className="form-summary">
+              <span className="form-summary-label">Remaining under the caps</span>
+              <strong className="form-summary-figure">{fmt(agent.totalCap - agent.spent)} <small>{TOKEN_SYMBOL}</small></strong>
+              <ul className="form-summary-lines">
+                <li><Wallet size={15} /> <span>Agent <b className="mono">{short(agent.agent)}</b></span></li>
+                <li><ShieldCheck size={15} /> <span>Per-batch cap <b>{fmt(agent.perBatchCap)} {TOKEN_SYMBOL}</b></span></li>
+                <li><PiggyBank size={15} /> <span>Total cap <b>{fmt(agent.totalCap)} {TOKEN_SYMBOL}</b></span></li>
+                <li><CheckCircle2 size={15} /> <span>Spent so far <b>{fmt(agent.spent)} {TOKEN_SYMBOL}</b></span></li>
+                <li><Clock size={15} /> <span>Valid until <b>{fmtDateTime(Number(agent.validUntil))}</b></span></li>
+              </ul>
+            </aside>
+          </div>
         ) : (
           <p className="fine-print">
             No agent permission yet. Build a batch on Bulk Pay, CSV Upload or AI, choose
@@ -104,7 +112,7 @@ export default function Scheduled() {
       </div>
 
       <div className="panel table-panel">
-        <div className="panel-head"><div><span className="card-label">Ledger</span><h3>Schedules</h3><p>The agent pays upcoming schedules automatically at the due time.</p></div></div>
+        <div className="panel-head"><span className="row-chip head-chip"><CalendarDays size={18} /></span><div><span className="card-label">Ledger</span><h3>Schedules</h3><p>The agent pays upcoming schedules automatically at the due time.</p></div></div>
         <div className="filter-pills" role="tablist" aria-label="Filter schedules">
           {[
             ['all', `All (${schedules.length})`],

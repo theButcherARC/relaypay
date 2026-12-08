@@ -1,10 +1,11 @@
 import React, { useMemo, useState } from 'react';
-import { Sparkles, LockKeyhole, AlertTriangle } from 'lucide-react';
+import { Sparkles, LockKeyhole, AlertTriangle, PenLine } from 'lucide-react';
 import BatchEditor from '../components/BatchEditor.jsx';
 import StepIndicator from '../components/StepIndicator.jsx';
-import { newRow, isValidAddress } from '../lib.jsx';
+import { newRow, isValidAddress, short, fmt, validateBatch } from '../lib.jsx';
 import { BatchActions } from './BulkPay.jsx';
 import { useDraft } from '../lib.jsx';
+import { TOKEN_SYMBOL } from '../config.js';
 
 // Local draft parser: pulls full 0x addresses and the amounts near them out of
 // free text. It never hides a problem: anything unclear becomes a warning the
@@ -48,6 +49,7 @@ export default function AiPage({ startFlow }) {
   const [warnings, setWarnings] = useState([]);
   const [parsing, setParsing] = useState(false);
   const [aiSource, setAiSource] = useState(null); // 'groq' | 'local'
+  const [editing, setEditing] = useState(false);
 
   const applyDraft = (rows, w, source) => {
     setDraft(rows);
@@ -118,6 +120,7 @@ export default function AiPage({ startFlow }) {
 
       <div className="panel">
         <div className="panel-head">
+          <span className="row-chip head-chip"><Sparkles size={18} /></span>
           <div><h3>Draft preview</h3><p>Editable. Nothing is final until Review.</p></div>
           {draft?.length ? <span className="draft-pill">Unapproved draft</span> : null}
         </div>
@@ -141,11 +144,38 @@ export default function AiPage({ startFlow }) {
         )}
         {draft && draft.length ? (
           <>
-            <BatchEditor rows={draft} setRows={(r) => { setDraft(r); setRows(r); setSource('ai'); }} />
-            <BatchActions startFlow={startFlow} />
+            <div className="table-wrap mini-table">
+              <table>
+                <thead><tr><th>Address</th><th>Amount</th><th>Label</th></tr></thead>
+                <tbody>
+                  {draft.map((r) => (
+                    <tr key={r.id}>
+                      <td className="mono">{short(r.address)}</td>
+                      <td>{r.amount} {TOKEN_SYMBOL}</td>
+                      <td>{r.label || '-'}</td>
+                    </tr>
+                  ))}
+                </tbody>
+                <tfoot>
+                  <tr>
+                    <td>Total</td>
+                    <td colSpan={2}><b>{fmt(validateBatch(draft).total)} {TOKEN_SYMBOL}</b></td>
+                  </tr>
+                </tfoot>
+              </table>
+            </div>
+            <div className="edit-toggle-row">
+              <button type="button" className="btn btn-outline btn-sm" onClick={() => setEditing(!editing)}>
+                <PenLine size={14} /> {editing ? 'Hide the row editor' : 'Edit draft rows'}
+              </button>
+            </div>
+            {editing && (
+              <BatchEditor rows={draft} setRows={(r) => { setDraft(r); setRows(r); setSource('ai'); }} />
+            )}
+            <BatchActions startFlow={startFlow} headless />
           </>
         ) : (
-          <div className="empty-state">
+          <div className="empty-state mini">
             <Sparkles />
             <b>Your draft will appear here</b>
             <span>Describe the batch on the left, then select Draft batch.</span>

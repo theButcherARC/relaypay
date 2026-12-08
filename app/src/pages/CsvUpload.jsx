@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from 'react';
-import { Upload, FileSpreadsheet, Download, AlertCircle, CheckCircle2 } from 'lucide-react';
+import { Upload, FileSpreadsheet, Download, AlertCircle, CheckCircle2, Hash, Coins, Tag } from 'lucide-react';
 import { useDraft, validateBatch, parseCsvText, fmt } from '../lib.jsx';
 import { TOKEN_SYMBOL } from '../config.js';
 import { BatchActions } from './BulkPay.jsx';
@@ -56,30 +56,44 @@ export default function CsvUpload({ startFlow }) {
         { label: 'Sign', state: 'todo' },
       ]} />
       <div className="panel-head">
+        <span className="row-chip head-chip"><FileSpreadsheet size={18} /></span>
         <div>
           <h3>Import recipients from CSV</h3>
           <p>Bad rows are flagged with reasons, never silently dropped.</p>
         </div>
       </div>
 
-      <div className="csv-template-row">
-        <button className="btn btn-outline btn-sm" onClick={downloadSample}><Download size={15} /> Download template (.csv)</button>
-        <span>Columns: <code>address, amount, label</code>. The first two are required, label is optional.</span>
+      <div className="form-split">
+        <div className="form-main">
+          <label
+            className={`upload-zone ${dragOver ? 'drag' : ''}`}
+            onDragOver={(e) => { e.preventDefault(); setDragOver(true); }}
+            onDragLeave={() => setDragOver(false)}
+            onDrop={(e) => { e.preventDefault(); setDragOver(false); onFile(e.dataTransfer.files?.[0]); }}
+          >
+            <Upload size={25} />
+            <b>{dragOver ? 'Drop to add' : 'Drop a CSV file here or browse'}</b>
+            <span>Your file is parsed in the browser, nothing is uploaded anywhere.</span>
+            <input type="file" accept=".csv,text/csv" onChange={(e) => onFile(e.target.files?.[0])} />
+          </label>
+
+          {fileName && <div className="file-chip"><FileSpreadsheet size={16} /> {fileName} <span>Parsed</span></div>}
+        </div>
+        <aside className="form-summary">
+          <span className="form-summary-label">What you need</span>
+          <ul className="form-summary-lines">
+            <li><Hash size={15} /> <span><code>address</code> - the wallet that gets paid. Required.</span></li>
+            <li><Coins size={15} /> <span><code>amount</code> - how much {TOKEN_SYMBOL} each wallet gets. Required.</span></li>
+            <li><Tag size={15} /> <span><code>label</code> - a note for your records. Optional.</span></li>
+          </ul>
+          <button className="btn btn-outline btn-sm form-summary-btn" onClick={downloadSample}><Download size={15} /> Download template (.csv)</button>
+          <ol className="form-steps">
+            <li>Download the template, or format your own file with the same three columns.</li>
+            <li>Drop the file in. Every row is checked here in your browser.</li>
+            <li>Check the valid rows below, then pay, or load them into the batch draft.</li>
+          </ol>
+        </aside>
       </div>
-
-      <label
-        className={`upload-zone ${dragOver ? 'drag' : ''}`}
-        onDragOver={(e) => { e.preventDefault(); setDragOver(true); }}
-        onDragLeave={() => setDragOver(false)}
-        onDrop={(e) => { e.preventDefault(); setDragOver(false); onFile(e.dataTransfer.files?.[0]); }}
-      >
-        <Upload size={25} />
-        <b>{dragOver ? 'Drop to add' : 'Drop a CSV file here or browse'}</b>
-        <span>Your file is parsed in the browser, nothing is uploaded anywhere.</span>
-        <input type="file" accept=".csv,text/csv" onChange={(e) => onFile(e.target.files?.[0])} />
-      </label>
-
-      {fileName && <div className="file-chip"><FileSpreadsheet size={16} /> {fileName} <span>Parsed</span></div>}
 
       {parsed && (
         <>
@@ -114,7 +128,7 @@ export default function CsvUpload({ startFlow }) {
                       <tr key={r.id}>
                         <td className="mono">{r.address}</td>
                         <td>{r.amount} {TOKEN_SYMBOL}</td>
-                        <td>{r.label || '—'}</td>
+                        <td>{r.label || '-'}</td>
                       </tr>
                     ))}
                   </tbody>
