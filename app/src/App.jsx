@@ -1,4 +1,5 @@
 import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import {
   LayoutDashboard, Users, Upload, Sparkles, CalendarDays, Gift, PiggyBank,
   ArrowRight, ExternalLink, ShieldCheck, Wallet, LogOut, FileCode2,
@@ -651,7 +652,7 @@ function WheelMenu({ view, go, onClose }) {
       if (e.key === 'Escape') onClose();
       else if (e.key === 'ArrowRight' || e.key === 'ArrowDown') { e.preventDefault(); spin(1); }
       else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') { e.preventDefault(); spin(-1); }
-      else if (e.key === 'Enter') open(items[activeRef.current].key);
+      else if (e.key === 'Enter') { e.preventDefault(); open(items[activeRef.current].key); }
     };
     window.addEventListener('keydown', onKey);
     return () => {
@@ -801,14 +802,17 @@ function TopBar({ view, go, onHome }) {
       <button
         type="button"
         className={`pill-nav-more${WHEEL_ONLY.includes(view) ? ' has-active' : ''}`}
-        onClick={() => setWheelOpen(true)}
+        onClick={(e) => { e.currentTarget.blur(); setWheelOpen(true); }}
         aria-label="More sections"
         title="All sections"
       >
         <MoreHorizontal size={17} />
       </button>
       </div>
-      {wheelOpen && <WheelMenu view={view} go={go} onClose={() => setWheelOpen(false)} />}
+      {wheelOpen && createPortal(
+        <WheelMenu view={view} go={go} onClose={() => setWheelOpen(false)} />,
+        document.body,
+      )}
       <div className="topbar-utils">
         <span className="network-pill"><span className="live-dot small" /> Aevum Testnet</span>
         <a className="topbar-contract mono" href={addressUrl(RELAYPAY_ADDRESS)} target="_blank" rel="noreferrer">
