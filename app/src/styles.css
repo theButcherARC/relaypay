@@ -1100,8 +1100,21 @@ textarea { resize: vertical; min-height: 96px; line-height: 1.5; }
 .topbar-contract { color: var(--muted); text-decoration: none; display: inline-flex; gap: 4px; align-items: center; font-size: 12.5px; }
 .topbar-contract:hover { color: var(--teal); }
 
-.pill-nav { justify-self: center; max-width: 100%; overflow-x: auto; scrollbar-width: none; border-radius: 999px; }
+.pill-nav-wrap { position: relative; justify-self: center; max-width: 100%; min-width: 0; }
+.pill-nav { max-width: 100%; overflow-x: auto; scrollbar-width: none; border-radius: 999px; }
 .pill-nav::-webkit-scrollbar { display: none; }
+.pill-nav-arrow {
+  position: absolute; top: 50%; transform: translateY(-50%); z-index: 3;
+  width: 26px; height: 26px; border-radius: 50%;
+  display: grid; place-items: center;
+  background: var(--surface); border: 1px solid var(--hairline);
+  color: var(--ink-2); box-shadow: 0 1px 4px rgba(19, 26, 23, 0.14);
+  cursor: pointer; padding: 0;
+  transition: color 0.15s ease, border-color 0.15s ease;
+}
+.pill-nav-arrow:hover { color: var(--teal-deep); border-color: var(--teal); }
+.pill-nav-arrow.left { left: 3px; }
+.pill-nav-arrow.right { right: 3px; }
 .pill-nav-inner {
   position: relative; display: flex; align-items: center; gap: 2px;
   background: #e3ebe8; border-radius: 999px; padding: 4px; width: max-content;
@@ -1333,7 +1346,8 @@ textarea { resize: vertical; min-height: 96px; line-height: 1.5; }
   .app-topbar { grid-template-columns: 1fr auto; row-gap: 10px; padding: 10px 16px 12px; }
   .topbar-utils { grid-column: 2; }
   .topbar-utils .network-pill { display: none; }
-  .pill-nav { grid-column: 1 / -1; grid-row: 2; justify-self: stretch; }
+  .pill-nav-wrap { grid-column: 1 / -1; grid-row: 2; justify-self: stretch; }
+  .pill-nav-arrow { display: none; }
   .pill-nav-inner { margin: 0 auto; }
 
   /* No horizontal overflow on phones: clip at the shell (clip, not

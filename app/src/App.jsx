@@ -3,6 +3,7 @@ import {
   LayoutDashboard, Users, Upload, Sparkles, CalendarDays, Gift, PiggyBank,
   ArrowRight, ExternalLink, ShieldCheck, Wallet, LogOut, FileCode2,
   CheckCircle2, FileSpreadsheet, AlertTriangle, Lock, Link2,
+  ChevronLeft, ChevronRight,
 } from 'lucide-react';
 import { useAccount, useConnect, useDisconnect, useChainId, useSwitchChain } from 'wagmi';
 import { injected } from 'wagmi/connectors';
@@ -588,26 +589,56 @@ function ViewSwap({ viewKey, children }) {
 // indicator adapted), utilities right. No sidebar anywhere.
 function TopBar({ view, go, onHome }) {
   const itemRefs = useRef({});
+  const navRef = useRef(null);
   const [pill, setPill] = useState({ left: 0, width: 0, opacity: 0 });
+  const [arrows, setArrows] = useState({ left: false, right: false });
 
   const measure = () => {
     const el = itemRefs.current[view];
     if (el) setPill({ left: el.offsetLeft, width: el.offsetWidth, opacity: 1 });
     else setPill((p) => ({ ...p, opacity: 0 }));
   };
+  const measureArrows = () => {
+    const nav = navRef.current;
+    if (!nav) return;
+    const max = nav.scrollWidth - nav.clientWidth;
+    setArrows({
+      left: nav.scrollLeft > 4,
+      right: max > 4 && nav.scrollLeft < max - 4,
+    });
+  };
   useLayoutEffect(measure, [view]);
+  useLayoutEffect(measureArrows, [view]);
   useEffect(() => {
-    window.addEventListener('resize', measure);
-    return () => window.removeEventListener('resize', measure);
+    const onResize = () => { measure(); measureArrows(); };
+    window.addEventListener('resize', onResize);
+    return () => window.removeEventListener('resize', onResize);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [view]);
+
+  const scrollNav = (dir) => {
+    const nav = navRef.current;
+    if (nav) nav.scrollBy({ left: dir * 220, behavior: 'smooth' });
+  };
+  const goNav = (key) => {
+    go(key);
+    const nav = navRef.current;
+    const el = itemRefs.current[key];
+    if (nav && el) {
+      const target = el.offsetLeft - 12;
+      if (target < nav.scrollLeft || el.offsetLeft + el.offsetWidth > nav.scrollLeft + nav.clientWidth) {
+        nav.scrollTo({ left: Math.max(0, target), behavior: 'smooth' });
+      }
+    }
+  };
 
   return (
     <header className="app-topbar">
       <button className="topbar-brand" onClick={onHome} title="Back to home">
         <Brand />
       </button>
-      <nav className="pill-nav" aria-label="Sections">
+      <div className="pill-nav-wrap">
+      <nav className="pill-nav" aria-label="Sections" ref={navRef} onScroll={measureArrows}>
         <div className="pill-nav-inner">
           <span
             className="pill-nav-pill"
@@ -619,7 +650,7 @@ function TopBar({ view, go, onHome }) {
               key={key}
               ref={(el) => { itemRefs.current[key] = el; }}
               className={`pill-nav-item${view === key ? ' active' : ''}`}
-              onClick={() => go(key)}
+              onClick={() => goNav(key)}
               aria-current={view === key ? 'page' : undefined}
             >
               <Icon size={15} /> {label}
@@ -627,6 +658,17 @@ function TopBar({ view, go, onHome }) {
           ))}
         </div>
       </nav>
+      {arrows.left && (
+        <button className="pill-nav-arrow left" onClick={() => scrollNav(-1)} aria-label="Scroll sections left" type="button">
+          <ChevronLeft size={15} />
+        </button>
+      )}
+      {arrows.right && (
+        <button className="pill-nav-arrow right" onClick={() => scrollNav(1)} aria-label="Scroll sections right" type="button">
+          <ChevronRight size={15} />
+        </button>
+      )}
+      </div>
       <div className="topbar-utils">
         <span className="network-pill"><span className="live-dot small" /> Aevum Testnet</span>
         <a className="topbar-contract mono" href={addressUrl(RELAYPAY_ADDRESS)} target="_blank" rel="noreferrer">
