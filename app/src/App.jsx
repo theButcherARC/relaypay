@@ -24,11 +24,11 @@ import Pay, { parsePayLink } from './pages/Pay.jsx';
 const NAV_ITEMS = [
   { key: 'dashboard', label: 'Dashboard', icon: LayoutDashboard },
   { key: 'bulk', label: 'Bulk Pay', icon: Users },
-  { key: 'csv', label: 'CSV Upload', icon: Upload },
+  { key: 'csv', label: 'CSV', icon: Upload },
   { key: 'ai', label: 'AI', icon: Sparkles },
   { key: 'scheduled', label: 'Scheduled', icon: CalendarDays },
-  { key: 'pools', label: 'RelayPools', icon: PiggyBank },
-  { key: 'drops', label: 'RelayDrops', icon: Gift },
+  { key: 'pools', label: 'Pools', icon: PiggyBank },
+  { key: 'drops', label: 'Drops', icon: Gift },
   { key: 'paylink', label: 'Pay Link', icon: Link2 },
 ];
 
