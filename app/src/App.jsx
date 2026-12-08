@@ -613,9 +613,10 @@ function playTick() {
 
 // GTA-style radial wheel (Haroon's design, 2026-12-08): every section
 // sits on a ring around a hub. Spin the dial by drag, mouse wheel or
-// arrow keys; each step ticks like a locker dial and the segment at
-// the top is the selection. Click a segment (or the hub, or Enter)
-// to open it.
+// arrow keys; each step ticks like a locker dial AND switches the
+// page behind the wheel live, no hub press needed (Haroon's follow-up
+// the same night). Clicking a segment jumps straight to it and
+// closes; the hub, Esc, the X or the backdrop just close the wheel.
 function WheelMenu({ view, go, onClose }) {
   const items = NAV_ITEMS;
   const step = 360 / items.length;
@@ -629,21 +630,25 @@ function WheelMenu({ view, go, onClose }) {
   const activeRef = useRef(active);
   activeRef.current = active;
 
-  const select = (idx, fromDragRotation) => {
+  const select = (idx) => {
     const n = items.length;
     const norm = ((idx % n) + n) % n;
-    if (norm !== activeRef.current) playTick();
+    if (norm !== activeRef.current) {
+      playTick();
+      go(items[norm].key);
+    }
     setActive(norm);
-    if (fromDragRotation == null) setRotation(-norm * step + 360 * Math.round((rotation + norm * step) / 360));
+    setRotation(-norm * step + 360 * Math.round((rotation + norm * step) / 360));
   };
   const spin = (dir) => {
     const next = activeRef.current + dir;
     playTick();
     const n = items.length;
-    setActive(((next % n) + n) % n);
+    const norm = ((next % n) + n) % n;
+    setActive(norm);
     setRotation((r) => r - dir * step);
+    go(items[norm].key);
   };
-  const open = (key) => { go(key); onClose(); };
 
   useEffect(() => {
     const prev = document.body.style.overflow;
@@ -652,7 +657,7 @@ function WheelMenu({ view, go, onClose }) {
       if (e.key === 'Escape') onClose();
       else if (e.key === 'ArrowRight' || e.key === 'ArrowDown') { e.preventDefault(); spin(1); }
       else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') { e.preventDefault(); spin(-1); }
-      else if (e.key === 'Enter') { e.preventDefault(); open(items[activeRef.current].key); }
+      else if (e.key === 'Enter') { e.preventDefault(); onClose(); }
     };
     window.addEventListener('keydown', onKey);
     return () => {
@@ -697,7 +702,7 @@ function WheelMenu({ view, go, onClose }) {
     const idx = Math.round(-rot / step);
     const n = items.length;
     const norm = ((idx % n) + n) % n;
-    if (norm !== activeRef.current) { playTick(); setActive(norm); }
+    if (norm !== activeRef.current) { playTick(); setActive(norm); go(items[norm].key); }
   };
   const onPointerUp = () => {
     if (!dragRef.current) return;
@@ -729,23 +734,23 @@ function WheelMenu({ view, go, onClose }) {
               type="button"
               className={`wheel-seg${i === active ? ' active' : ''}${item.key === view ? ' current' : ''}`}
               style={{ transform: `rotate(${a}deg) translateY(calc(var(--wheel-r) * -1)) rotate(${-a}deg)` }}
-              onClick={() => { if (i === active) open(item.key); else select(i); }}
+              onClick={() => { if (i === active) onClose(); else { select(i); onClose(); } }}
               aria-label={item.label}
             >
               <Icon size={21} />
             </button>
           );
         })}
-        <button type="button" className="wheel-hub" onClick={() => open(items[active].key)}>
+        <button type="button" className="wheel-hub" onClick={onClose}>
           <ActiveIcon size={22} />
           <span className="wheel-hub-label">{items[active].label}</span>
-          <span className="wheel-hub-hint">Tap to open</span>
+          <span className="wheel-hub-hint">Tap to close</span>
         </button>
         <button type="button" className="wheel-close" onClick={onClose} aria-label="Close">
           <X size={15} />
         </button>
       </div>
-      <p className="wheel-tip">Spin the dial, or click a section</p>
+      <p className="wheel-tip">Spin to switch pages live, or click a section</p>
     </div>
   );
 }
