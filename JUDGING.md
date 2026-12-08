@@ -53,8 +53,15 @@ other: team payroll and freelancer payouts (batch), recurring obligations
   onchain caps (per-batch cap, total cap, expiry) set by the owner in the
   contract. The agent can never change its own limits. Cancel and revoke
   are one transaction each.
-- Scheduled execution proof (agent pays a due batch on its own): PENDING
-  (runner live and polling; the onchain execution tx lands here)
+- Scheduled execution proof (agent pays a due batch on its own): DONE,
+  7 Dec 2026. A batch of 3 payments of 0.02 tUSD8 (0.06 total) was
+  reviewed and scheduled in the live app; the runner executed it at the
+  due time with no further signature, inside the onchain caps.
+  Schedule creation tx:
+  https://explorer-test.qday.info/tx/0xf03ce3205af0716c5cea2046d2899cf34c2241a78e307f60296214928547ebb6
+  Agent execution tx:
+  https://explorer-test.qday.info/tx/0x4d6a84b35ffaf55fc30dc513f05f23d9a33849455a11da3a099a444b4ba3ca67
+  The schedule reads Executed onchain with all 3 recipients paid.
 
 ## What makes RelayPools different
 
@@ -64,8 +71,13 @@ runs out is removed and recorded as a defaulter onchain. Most ROSCA
 entries in this challenge record defaulters without covering the miss;
 RelayPools covers it.
 
-- RelayPools full run (one committee cycle and one goal pool, every tx
-  linked): PENDING (produced right after the deploy)
+- RelayPools full run (every tx linked): ./POOLS-RUN.md, completed
+  7-8 Dec 2026. The committee pool ran a full cycle: all 3 members
+  joined with signed consent and locked deposits, all 3 contributed,
+  and the third contribution settled the 0.03 tUSD8 pot to the cycle
+  recipient onchain. The goal pool exercised the missed-goal path: the
+  deadline passed at 0.02 of 0.03 collected, the creator closed it, and
+  both contributors withdrew their full refunds from the contract.
 
 ## Honest limits
 
