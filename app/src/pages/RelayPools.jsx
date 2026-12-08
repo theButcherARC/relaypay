@@ -4,7 +4,7 @@ import {
   AlertTriangle, ArrowRight, ExternalLink, Lock,
 } from 'lucide-react';
 import { useAccount, usePublicClient, useReadContract, useWriteContract } from 'wagmi';
-import { fmt, parseAmount, short, isValidAddress, checksum, useNow, timeLeft, fmtDateTime } from '../lib.jsx';
+import { fmt, parseAmount, short, isValidAddress, checksum, useNow, timeLeft, fmtDateTime, ProgressRing } from '../lib.jsx';
 import { TOKEN_SYMBOL, RELAYPOOLS_ADDRESS, POOLS_DEPLOYED, addressUrl } from '../config.js';
 import { relaypools, tusd8, usePools, usePoolMembers, POOL_STATUS_LABEL } from '../hooks.js';
 import Accordion from '../components/Accordion.jsx';
@@ -122,13 +122,19 @@ function PoolCard({ pool, address, allowance, refreshAllowance, refetch }) {
 
       {!isCommittee && (
         <div style={{ marginBottom: 14 }}>
-          <div className="progress-line">
-            <b>{fmt(pool.totalCollected)} of {fmt(pool.goalAmount)} {TOKEN_SYMBOL}</b>
-            <span className="progress-pct">{pct}%</span>
-          </div>
-          <div className="progress-track"><div className="progress-fill" style={{ width: `${Math.min(pct, 100)}%` }} /></div>
-          <div className="progress-sub">
-            {goalRemaining > 0n ? `${fmt(goalRemaining)} ${TOKEN_SYMBOL} to go` : 'Goal reached'}
+          {/* The one dark emphasis card on this screen (Ledra budgets
+              pattern): the goal position, with the ring. */}
+          <div className="dark-card">
+            <div className="dark-card-main">
+              <span className="card-label light">Collected so far</span>
+              <strong className="dark-big">{fmt(pool.totalCollected)} {TOKEN_SYMBOL}</strong>
+              <span className="dark-sub">of {fmt(pool.goalAmount)} {TOKEN_SYMBOL} goal</span>
+              <span className="dark-sub">{goalRemaining > 0n ? `${fmt(goalRemaining)} ${TOKEN_SYMBOL} to go` : 'Goal reached'} · deadline {fmtDateTime(pool.deadline)}</span>
+            </div>
+            <ProgressRing pct={pct} size={108} stroke={10} color="#14b8a6" track="rgba(255, 255, 255, 0.16)">
+              <b className="ring-big light">{pct}%</b>
+              <span className="ring-small light">of goal</span>
+            </ProgressRing>
           </div>
           <div className="escrow-line"><Lock size={13} /> Held in escrow by the contract until the pool is closed.</div>
         </div>
@@ -299,6 +305,11 @@ export default function RelayPools() {
   const [busy, setBusy] = useState('');
   const [error, setError] = useState('');
   const [done, setDone] = useState('');
+  const [poolFilter, setPoolFilter] = useState('all');
+
+  const shownPools = pools.filter((p) => poolFilter === 'all' || (poolFilter === 'committee' ? p.mode === 0 : p.mode === 1));
+  const activeCount = pools.filter((p) => p.status === 1).length;
+  const collectedTotal = pools.filter((p) => p.mode === 1).reduce((acc, p) => acc + p.totalCollected, 0n);
 
   const cParsed = useMemo(() => parseMembers(cMembers), [cMembers]);
   const gParsed = useMemo(() => parseMembers(gMembers), [gMembers]);
@@ -448,16 +459,38 @@ export default function RelayPools() {
       {error && <div className="alert error" role="alert"><XCircle size={20} /><div><b>Something went wrong</b><p>{error}</p></div></div>}
 
       <div className="panel-head" style={{ marginTop: 6 }}>
-        <div><h3 style={{ fontSize: 17 }}>My pools</h3></div>
+        <div><span className="card-label">Your pools</span><h3 style={{ fontSize: 17 }}>My pools</h3></div>
       </div>
+      {isConnected && pools.length > 0 && (
+        <>
+          <div className="stats">
+            <div className="stat-card"><span>Pools you are in</span><strong>{pools.length}</strong><small>{pools.filter((p) => p.mode === 0).length} committee · {pools.filter((p) => p.mode === 1).length} goal</small></div>
+            <div className="stat-card"><span>Active now</span><strong>{activeCount}</strong><small>Pools in progress onchain</small></div>
+            <div className="stat-card"><span>Collected in goal pools</span><strong>{fmt(collectedTotal)} {TOKEN_SYMBOL}</strong><small>Held in escrow by the pools contract</small></div>
+          </div>
+          <div className="filter-pills" role="tablist" aria-label="Filter pools">
+            {[
+              ['all', `All (${pools.length})`],
+              ['committee', `Committee (${pools.filter((p) => p.mode === 0).length})`],
+              ['goal', `Goal (${pools.filter((p) => p.mode === 1).length})`],
+            ].map(([key, label]) => (
+              <button key={key} role="tab" aria-selected={poolFilter === key} className={`filter-pill${poolFilter === key ? ' active' : ''}`} onClick={() => setPoolFilter(key)}>
+                {label}
+              </button>
+            ))}
+          </div>
+        </>
+      )}
       {!isConnected ? (
         <div className="panel"><div className="empty-state compact"><PiggyBank /><b>Connect your wallet</b><span>Pools you created or were invited to will show here.</span></div></div>
       ) : isLoading ? (
         <div className="panel"><div className="empty-state compact"><Loader2 className="spin" /><b>Loading pools</b><span>Reading the pools contract.</span></div></div>
-      ) : pools.length ? (
-        pools.map((p) => (
+      ) : shownPools.length ? (
+        shownPools.map((p) => (
           <PoolCard key={p.id} pool={p} address={address} allowance={allowance} refreshAllowance={refreshAllowance} refetch={refetch} />
         ))
+      ) : pools.length ? (
+        <div className="panel"><div className="empty-state compact"><PiggyBank /><b>No pools of this kind</b><span>Switch the filter above to see the rest of your pools.</span></div></div>
       ) : (
         <div className="panel"><div className="empty-state"><PiggyBank /><b>No pools yet</b><span>Create a committee pool to save in rotation, or a goal pool to collect toward one amount, using the forms above.</span><span>Joining a pool instead? Ask the pool creator to invite this wallet.</span></div></div>
       )}

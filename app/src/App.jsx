@@ -19,31 +19,26 @@ import RelayDrops from './pages/RelayDrops.jsx';
 import Review, { Success } from './pages/Review.jsx';
 import Claim from './pages/Claim.jsx';
 
-const NAV_GROUPS = [
-  { label: null, items: [
-    { key: 'dashboard', label: 'Dashboard', icon: LayoutDashboard },
-  ] },
-  { label: 'Payments', items: [
-    { key: 'bulk', label: 'Bulk Pay', icon: Users },
-    { key: 'csv', label: 'CSV Upload', icon: Upload },
-    { key: 'ai', label: 'AI', icon: Sparkles },
-    { key: 'scheduled', label: 'Scheduled Payments', icon: CalendarDays },
-  ] },
-  { label: 'Products', items: [
-    { key: 'pools', label: 'RelayPools', icon: PiggyBank },
-    { key: 'drops', label: 'RelayDrops', icon: Gift },
-  ] },
+const NAV_ITEMS = [
+  { key: 'dashboard', label: 'Dashboard', icon: LayoutDashboard },
+  { key: 'bulk', label: 'Bulk Pay', icon: Users },
+  { key: 'csv', label: 'CSV Upload', icon: Upload },
+  { key: 'ai', label: 'AI', icon: Sparkles },
+  { key: 'scheduled', label: 'Scheduled', icon: CalendarDays },
+  { key: 'pools', label: 'RelayPools', icon: PiggyBank },
+  { key: 'drops', label: 'RelayDrops', icon: Gift },
 ];
 
-const PAGE_TITLES = {
-  dashboard: 'Dashboard',
-  bulk: 'Bulk Pay',
-  csv: 'CSV Upload',
-  ai: 'AI Draft',
-  scheduled: 'Scheduled Payments',
-  pools: 'RelayPools',
-  drops: 'RelayDrops',
-};
+// Mobile bottom tab bar (Mobbin pattern): five slots, AI rides in the
+// centre as the prominent teal circle. Scheduled and CSV stay one tap
+// away in the pill nav row above the content.
+const TAB_ITEMS = [
+  { key: 'dashboard', label: 'Home', icon: LayoutDashboard },
+  { key: 'bulk', label: 'Bulk Pay', icon: Users },
+  { key: 'ai', label: 'AI', icon: Sparkles, centre: true },
+  { key: 'pools', label: 'Pools', icon: PiggyBank },
+  { key: 'drops', label: 'Drops', icon: Gift },
+];
 
 function Brand({ dark = false }) {
   return (
@@ -585,6 +580,92 @@ function ViewSwap({ viewKey, children }) {
   );
 }
 
+// Ledra top bar: brand left, a centred pill nav on a light grey track
+// (the active item rides a white pill that glides, the Part 2 sliding
+// indicator adapted), utilities right. No sidebar anywhere.
+function TopBar({ view, go, onHome }) {
+  const itemRefs = useRef({});
+  const [pill, setPill] = useState({ left: 0, width: 0, opacity: 0 });
+
+  const measure = () => {
+    const el = itemRefs.current[view];
+    if (el) setPill({ left: el.offsetLeft, width: el.offsetWidth, opacity: 1 });
+    else setPill((p) => ({ ...p, opacity: 0 }));
+  };
+  useLayoutEffect(measure, [view]);
+  useEffect(() => {
+    window.addEventListener('resize', measure);
+    return () => window.removeEventListener('resize', measure);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [view]);
+
+  return (
+    <header className="app-topbar">
+      <button className="topbar-brand" onClick={onHome} title="Back to home">
+        <Brand />
+      </button>
+      <nav className="pill-nav" aria-label="Sections">
+        <div className="pill-nav-inner">
+          <span
+            className="pill-nav-pill"
+            style={{ transform: `translateX(${pill.left}px)`, width: pill.width, opacity: pill.opacity }}
+            aria-hidden="true"
+          />
+          {NAV_ITEMS.map(({ key, label, icon: Icon }) => (
+            <button
+              key={key}
+              ref={(el) => { itemRefs.current[key] = el; }}
+              className={`pill-nav-item${view === key ? ' active' : ''}`}
+              onClick={() => go(key)}
+              aria-current={view === key ? 'page' : undefined}
+            >
+              <Icon size={15} /> {label}
+            </button>
+          ))}
+        </div>
+      </nav>
+      <div className="topbar-utils">
+        <span className="network-pill"><span className="live-dot small" /> Aevum Testnet</span>
+        <a className="topbar-contract mono" href={addressUrl(RELAYPAY_ADDRESS)} target="_blank" rel="noreferrer">
+          {short(RELAYPAY_ADDRESS)} <ExternalLink size={11} />
+        </a>
+        <WalletButton />
+      </div>
+    </header>
+  );
+}
+
+function TabBar({ view, go }) {
+  return (
+    <nav className="tabbar" aria-label="Main sections">
+      {TAB_ITEMS.map(({ key, label, icon: Icon, centre }) => (
+        centre ? (
+          <button
+            key={key}
+            className={`tabbar-centre${view === key ? ' active' : ''}`}
+            onClick={() => go(key)}
+            aria-label={label}
+            aria-current={view === key ? 'page' : undefined}
+          >
+            <span className="tabbar-centre-circle"><Icon size={22} /></span>
+            <span className="tabbar-label">{label}</span>
+          </button>
+        ) : (
+          <button
+            key={key}
+            className={`tabbar-item${view === key ? ' active' : ''}`}
+            onClick={() => go(key)}
+            aria-current={view === key ? 'page' : undefined}
+          >
+            <Icon size={21} />
+            <span className="tabbar-label">{label}</span>
+          </button>
+        )
+      ))}
+    </nav>
+  );
+}
+
 export default function App() {
   const claimMatch = useMemo(() => {
     const m = window.location.hash.match(/^#claim\/(\d+)/);
@@ -596,18 +677,6 @@ export default function App() {
   const [flowClosing, setFlowClosing] = useState(false);
   const [result, setResult] = useState(null);
   const { rows: draftRows } = useDraft();
-  const itemRefs = useRef({});
-  const [indicator, setIndicator] = useState({ top: 0, height: 36, opacity: 0 });
-
-  const activeKey = !flowState && !result ? view : null;
-
-  // Sliding teal indicator for the sidebar (pattern 2.3.2): a pale tint
-  // pill that glides to the active item in 200ms instead of snapping.
-  useLayoutEffect(() => {
-    const el = activeKey ? itemRefs.current[activeKey] : null;
-    if (el) setIndicator({ top: el.offsetTop, height: el.offsetHeight, opacity: 1 });
-    else setIndicator((p) => ({ ...p, opacity: 0 }));
-  }, [activeKey, inApp]);
 
   if (claimMatch !== null) return <Claim dropId={claimMatch} />;
   if (!inApp) return <Landing enter={() => setInApp(true)} />;
@@ -634,47 +703,9 @@ export default function App() {
 
   return (
     <div className="app-shell">
-      <aside className="sidebar">
-        <button className="side-brand" onClick={() => setInApp(false)} title="Back to home">
-          <Brand dark />
-        </button>
-        <nav className="side-nav">
-          <span
-            className="side-indicator"
-            style={{ transform: `translateY(${indicator.top}px)`, height: indicator.height, opacity: indicator.opacity }}
-            aria-hidden="true"
-          />
-          {NAV_GROUPS.map((group) => (
-            <React.Fragment key={group.label || 'top'}>
-              {group.label && <span className="side-group-label">{group.label}</span>}
-              {group.items.map(({ key, label, icon: Icon }) => (
-                <button
-                  key={key}
-                  ref={(el) => { itemRefs.current[key] = el; }}
-                  className={`side-item${view === key && !flowState && !result ? ' active' : ''}`}
-                  onClick={() => go(key)}
-                >
-                  <Icon size={16} /> {label}
-                </button>
-              ))}
-            </React.Fragment>
-          ))}
-        </nav>
-        <div className="side-foot">
-          <span className="network-pill"><span className="live-dot small" /> Aevum Testnet</span>
-          <a className="side-contract mono" href={addressUrl(RELAYPAY_ADDRESS)} target="_blank" rel="noreferrer">
-            {short(RELAYPAY_ADDRESS)} <ExternalLink size={11} />
-          </a>
-          <span className="side-note"><ShieldCheck size={12} /> Caps enforced onchain</span>
-        </div>
-      </aside>
+      <TopBar view={view} go={go} onHome={() => setInApp(false)} />
 
       <main className="workspace">
-        <header className="ws-topbar">
-          <h2>{flowState ? 'Review and sign' : result ? 'Done' : PAGE_TITLES[view]}</h2>
-          <WalletButton />
-        </header>
-
         <ViewSwap viewKey={result ? 'success' : view}>
           {result ? (
             <Success result={result} go={go} />
@@ -705,6 +736,8 @@ export default function App() {
           </>
         )}
       </main>
+
+      <TabBar view={view} go={go} />
     </div>
   );
 }

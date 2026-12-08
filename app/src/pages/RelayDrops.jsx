@@ -60,6 +60,8 @@ export default function RelayDrops({ startFlow }) {
   };
 
   const { drops, refetch } = useDrops(address);
+  const escrowTotal = drops.reduce((acc, d) => acc + d.total, 0n);
+  const claimedTotalAll = drops.reduce((acc, d) => acc + d.claimedTotal, 0n);
   const now = useNow();
   const { writeContractAsync } = useWriteContract();
   const publicClient = usePublicClient();
@@ -164,7 +166,7 @@ export default function RelayDrops({ startFlow }) {
             </div>
           )}
         </div>
-        <div className="batch-actions">
+        <div className="batch-actions sticky-actions">
           <label className="field-label inline">Claim deadline
             <input type="datetime-local" value={deadlineStr} onChange={(e) => setDeadlineStr(e.target.value)} />
           </label>
@@ -179,8 +181,16 @@ export default function RelayDrops({ startFlow }) {
         </div>
       </div>
 
+      {isConnected && drops.length > 0 && (
+        <div className="stats">
+          <div className="stat-card"><span>Drops created</span><strong>{drops.length}</strong><small>Claim drops you opened</small></div>
+          <div className="stat-card"><span>Put into escrow</span><strong>{fmt(escrowTotal)} {TOKEN_SYMBOL}</strong><small>Across all your drops</small></div>
+          <div className="stat-card"><span>Claimed so far</span><strong>{fmt(claimedTotalAll)} {TOKEN_SYMBOL}</strong><small>{fmt(escrowTotal - claimedTotalAll)} {TOKEN_SYMBOL} still unclaimed</small></div>
+        </div>
+      )}
+
       <div className="panel table-panel">
-        <div className="panel-head"><div><h3>My drops</h3><p>Claimed and unclaimed, per drop.</p></div></div>
+        <div className="panel-head"><div><span className="card-label">Your drops</span><h3>My drops</h3><p>Claimed and unclaimed, per drop.</p></div></div>
         {error && <div className="alert error" role="alert"><XCircle size={20} /><div><b>Something went wrong</b><p>{error}</p></div></div>}
         {!isConnected ? (
           <div className="empty-state compact"><Gift /><b>Connect your wallet</b><span>Drops you created will show here.</span></div>
@@ -191,8 +201,18 @@ export default function RelayDrops({ startFlow }) {
           return (
             <div className="drop-row" key={d.id}>
               <div className="drop-main">
-                <span className="pool-type">Drop</span>
-                <b>Drop #{d.id}</b>
+                <div className="drop-head">
+                  <span className="row-chip"><Gift size={16} /></span>
+                  <div className="drop-head-text">
+                    <span className="pool-type">Drop</span>
+                    <b>Drop #{d.id}</b>
+                  </div>
+                  {d.closed
+                    ? <span className="status-pill">Closed</span>
+                    : expired
+                      ? <span className="status-pill warn">Deadline passed</span>
+                      : <span className="status-pill ok">Open</span>}
+                </div>
                 <div className="progress-line" style={{ marginTop: 8 }}>
                   <b>{fmt(d.claimedTotal)} of {fmt(d.total)} {TOKEN_SYMBOL} claimed</b>
                   <span className="progress-pct">{pct}%</span>

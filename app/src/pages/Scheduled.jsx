@@ -18,9 +18,11 @@ export default function Scheduled() {
   const publicClient = usePublicClient();
   const [busy, setBusy] = useState('');
   const [error, setError] = useState('');
+  const [filter, setFilter] = useState('all');
 
   const upcoming = schedules.filter((s) => s.status === 0);
   const done = schedules.filter((s) => s.status !== 0);
+  const shown = filter === 'upcoming' ? upcoming : filter === 'done' ? done : schedules;
 
   async function act(key, fn) {
     setError('');
@@ -51,8 +53,8 @@ export default function Scheduled() {
             <p>The agent can only execute due batches inside limits you set onchain. It can never change them.</p>
           </div>
           {agent?.isSet
-            ? <span className="status-pill"><ShieldCheck size={14} /> Active</span>
-            : <span className="draft-pill">Not set</span>}
+            ? <span className="status-pill ok"><ShieldCheck size={14} /> Active</span>
+            : <span className="status-pill">Not set</span>}
         </div>
         {!isConnected ? (
           <div className="empty-state compact"><ShieldCheck /><b>Connect your wallet</b><span>Your agent permission will show here.</span></div>
@@ -102,39 +104,49 @@ export default function Scheduled() {
       </div>
 
       <div className="panel table-panel">
-        <div className="panel-head"><div><h3>Upcoming schedules</h3><p>The agent pays these automatically at the due time.</p></div></div>
-        {upcoming.length ? upcoming.map((s) => (
-          <div className="schedule-row" key={s.id}>
-            <div>
-              <b>Schedule #{s.id}, {fmt(s.total)} {TOKEN_SYMBOL} to {s.recipients.length} recipients</b>
-              <span>Due {fmtDateTime(s.dueTime)} · {timeLeft(s.dueTime, now)}</span>
-            </div>
-            <span className="draft-pill">{STATUS_LABEL[s.status]}</span>
-            <button className="btn btn-danger btn-sm" onClick={() => cancel(s.id)} disabled={busy === `cancel-${s.id}`}>
-              {busy === `cancel-${s.id}` ? <Loader2 size={14} className="spin" /> : 'Cancel'}
+        <div className="panel-head"><div><span className="card-label">Ledger</span><h3>Schedules</h3><p>The agent pays upcoming schedules automatically at the due time.</p></div></div>
+        <div className="filter-pills" role="tablist" aria-label="Filter schedules">
+          {[
+            ['all', `All (${schedules.length})`],
+            ['upcoming', `Upcoming (${upcoming.length})`],
+            ['done', `Finished (${done.length})`],
+          ].map(([key, label]) => (
+            <button key={key} role="tab" aria-selected={filter === key} className={`filter-pill${filter === key ? ' active' : ''}`} onClick={() => setFilter(key)}>
+              {label}
             </button>
-          </div>
-        )) : (
-          <div className="empty-state compact"><CalendarDays /><b>No upcoming schedules</b><span>Schedule a batch from Bulk Pay, CSV Upload or AI.</span></div>
-        )}
-      </div>
-
-      <div className="panel table-panel">
-        <div className="panel-head"><div><h3>History</h3><p>Executed, cancelled and failed schedules.</p></div></div>
-        {done.length ? done.map((s) => (
-          <div className="schedule-row" key={s.id}>
-            <div>
-              <b>Schedule #{s.id}, {fmt(s.total)} {TOKEN_SYMBOL} to {s.recipients.length} recipients</b>
-              <span>Was due {fmtDateTime(s.dueTime)}</span>
+          ))}
+        </div>
+        {shown.length ? shown.map((s) => (
+          <div className="lrow" key={s.id}>
+            <span className="row-chip"><CalendarDays size={16} /></span>
+            <div className="lrow-main">
+              <b>Schedule #{s.id}</b>
+              <span>
+                {s.recipients.length} recipients · {s.status === 0
+                  ? <>due {fmtDateTime(s.dueTime)} · {timeLeft(s.dueTime, now)}</>
+                  : <>was due {fmtDateTime(s.dueTime)}</>}
+              </span>
             </div>
-            {s.status === 1
-              ? <span className="status-pill"><CheckCircle2 size={13} /> Executed</span>
-              : s.status === 2
-                ? <span className="draft-pill">Cancelled</span>
-                : <span className="revoked-pill">Failed</span>}
+            <span className="row-amount">{fmt(s.total)} {TOKEN_SYMBOL}</span>
+            {s.status === 0
+              ? <span className="status-pill warn">{STATUS_LABEL[s.status]}</span>
+              : s.status === 1
+                ? <span className="status-pill ok"><CheckCircle2 size={13} /> Executed</span>
+                : s.status === 2
+                  ? <span className="status-pill">Cancelled</span>
+                  : <span className="status-pill bad">Failed</span>}
+            {s.status === 0 && (
+              <button className="btn btn-danger btn-sm" onClick={() => cancel(s.id)} disabled={busy === `cancel-${s.id}`}>
+                {busy === `cancel-${s.id}` ? <Loader2 size={14} className="spin" /> : 'Cancel'}
+              </button>
+            )}
           </div>
         )) : (
-          <div className="empty-state compact"><CalendarDays /><b>Nothing here yet</b><span>Finished schedules will appear in this list.</span></div>
+          <div className="empty-state compact">
+            <CalendarDays />
+            <b>{filter === 'done' ? 'Nothing finished yet' : 'No upcoming schedules'}</b>
+            <span>{filter === 'done' ? 'Executed, cancelled and failed schedules will appear here.' : 'Schedule a batch from Bulk Pay, CSV Upload or AI.'}</span>
+          </div>
         )}
       </div>
     </>

@@ -2,17 +2,19 @@ import React, { useState } from 'react';
 import { ArrowRight, CalendarDays } from 'lucide-react';
 import BatchEditor from '../components/BatchEditor.jsx';
 import StepIndicator from '../components/StepIndicator.jsx';
-import { useDraft, validateBatch } from '../lib.jsx';
+import { useDraft, validateBatch, fmt } from '../lib.jsx';
+import { TOKEN_SYMBOL } from '../config.js';
 
 export function BatchActions({ startFlow, scheduleLabel = 'Schedule this batch' }) {
   const { rows } = useDraft();
-  const { valid } = validateBatch(rows);
+  const { valid, total } = validateBatch(rows);
   const [dueStr, setDueStr] = useState('');
   const dueTime = dueStr ? Math.floor(new Date(dueStr).getTime() / 1000) : 0;
   const dueValid = dueTime > Math.floor(Date.now() / 1000);
 
   return (
-    <div className="batch-actions">
+    <div className="batch-actions sticky-actions">
+      <span className="actions-total">Total <strong>{fmt(total)} {TOKEN_SYMBOL}</strong></span>
       <button className="btn btn-primary" disabled={!valid} onClick={() => startFlow({ mode: 'pay' })}>
         Pay now <ArrowRight size={16} />
       </button>

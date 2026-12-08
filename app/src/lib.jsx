@@ -145,6 +145,59 @@ export function CountUp({ value, duration = 800, delay = 0, suffix = '' }) {
   return <span ref={ref}>{display}{suffix}</span>;
 }
 
+// Animated progress ring (Ledra pass): the stroke sweeps to its value on
+// mount over ~750ms on the house easing; the centre content is passed as
+// children. Reduced motion is handled by the global CSS kill-switch,
+// which also disables the transition, so the ring simply appears set.
+export function ProgressRing({ pct = 0, size = 132, stroke = 11, color = '#0d9488', track = '#e2eae7', children }) {
+  const [on, setOn] = useState(false);
+  useEffect(() => {
+    const raf = requestAnimationFrame(() => requestAnimationFrame(() => setOn(true)));
+    return () => cancelAnimationFrame(raf);
+  }, []);
+  const clamped = Math.max(0, Math.min(100, Number(pct) || 0));
+  const r = (size - stroke) / 2;
+  const c = 2 * Math.PI * r;
+  return (
+    <div className="ring" style={{ width: size, height: size }}>
+      <svg width={size} height={size} aria-hidden="true">
+        <circle cx={size / 2} cy={size / 2} r={r} fill="none" stroke={track} strokeWidth={stroke} />
+        <circle
+          cx={size / 2} cy={size / 2} r={r} fill="none"
+          stroke={color} strokeWidth={stroke} strokeLinecap="round"
+          strokeDasharray={c}
+          strokeDashoffset={on ? c * (1 - clamped / 100) : c}
+          transform={`rotate(-90 ${size / 2} ${size / 2})`}
+          style={{ transition: 'stroke-dashoffset 0.75s cubic-bezier(0.22, 1, 0.36, 1)' }}
+        />
+      </svg>
+      <div className="ring-centre">{children}</div>
+    </div>
+  );
+}
+
+// Kite blur reveal: elements marked with [data-reveal] inside the container
+// start slightly blurred (about 6px) and at low opacity, then sharpen as
+// they enter the viewport, once only. Content stays visible if JS or the
+// observer never runs, and the global reduced-motion CSS disables the
+// transition so elements simply appear complete.
+export function useBlurReveal(containerRef, deps = []) {
+  useEffect(() => {
+    const root = containerRef.current;
+    if (!root || !('IntersectionObserver' in window)) return undefined;
+    const els = root.querySelectorAll('[data-reveal]');
+    if (!els.length) return undefined;
+    const io = new IntersectionObserver((entries) => {
+      entries.forEach((e) => {
+        if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); }
+      });
+    }, { threshold: 0.08 });
+    els.forEach((el) => { el.classList.add('kite-armed'); io.observe(el); });
+    return () => io.disconnect();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, deps);
+}
+
 // ---------------------------------------------------------------------------
 // Shared batch draft: one draft shared by Bulk Pay, CSV Upload, AI and
 // RelayDrops, exactly like the plan's BatchDraft model.

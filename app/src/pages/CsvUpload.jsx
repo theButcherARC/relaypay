@@ -120,7 +120,7 @@ export default function CsvUpload({ startFlow }) {
                   </tbody>
                 </table>
               </div>
-              <div className="batch-actions">
+              <div className="batch-actions sticky-actions">
                 <button className="btn btn-primary" onClick={() => { useParsed(); startFlow({ mode: 'pay' }, parsed.rows); }}>
                   Pay now
                 </button>
