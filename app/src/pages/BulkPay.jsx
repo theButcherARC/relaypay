@@ -13,11 +13,17 @@ export function BatchActions({ startFlow, scheduleLabel = 'Schedule this batch' 
   const dueValid = dueTime > Math.floor(Date.now() / 1000);
 
   return (
-    <div className="batch-actions sticky-actions">
-      <span className="actions-total">Total <strong>{fmt(total)} {TOKEN_SYMBOL}</strong></span>
-      <button className="btn btn-primary" disabled={!valid} onClick={() => startFlow({ mode: 'pay' })}>
-        Pay now <ArrowRight size={16} />
-      </button>
+    <div className="batch-actions">
+      {/* .sticky-actions is display:contents on desktop, so the total and
+          Pay now lay out in this row exactly as before; on mobile it
+          becomes the one fixed action bar and everything else in this
+          block stays in the form, in flow. */}
+      <div className="sticky-actions">
+        <span className="actions-total">Total <strong>{fmt(total)} {TOKEN_SYMBOL}</strong></span>
+        <button className="btn btn-primary" disabled={!valid} onClick={() => startFlow({ mode: 'pay' })}>
+          Pay now <ArrowRight size={16} />
+        </button>
+      </div>
       <div className="schedule-inline">
         <label className="field-label inline">Due date and time
           <input type="datetime-local" value={dueStr} onChange={(e) => setDueStr(e.target.value)} />

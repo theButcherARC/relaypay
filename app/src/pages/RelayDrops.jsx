@@ -22,7 +22,7 @@ const DROP_SAMPLE = `address,amount,label
 export default function RelayDrops({ startFlow }) {
   const { address, isConnected } = useAccount();
   const { rows, setRows, setSource } = useDraft();
-  const { valid } = validateBatch(rows);
+  const { valid, total } = validateBatch(rows);
   const [deadlineStr, setDeadlineStr] = useState('');
   const deadline = deadlineStr ? Math.floor(new Date(deadlineStr).getTime() / 1000) : 0;
   const deadlineValid = deadline > Math.floor(Date.now() / 1000);
@@ -166,17 +166,22 @@ export default function RelayDrops({ startFlow }) {
             </div>
           )}
         </div>
-        <div className="batch-actions sticky-actions">
+        <div className="batch-actions">
           <label className="field-label inline">Claim deadline
             <input type="datetime-local" value={deadlineStr} onChange={(e) => setDeadlineStr(e.target.value)} />
           </label>
-          <button
-            className="btn btn-primary"
-            disabled={!valid || !deadlineValid}
-            onClick={() => startFlow({ mode: 'drop', claimDeadline: deadline })}
-          >
-            Create drop <ArrowRight size={16} />
-          </button>
+          {/* .sticky-actions: display:contents on desktop, the one fixed
+              action bar on mobile. The deadline field stays in the form. */}
+          <div className="sticky-actions">
+            <span className="actions-total">Total <strong>{fmt(total)} {TOKEN_SYMBOL}</strong></span>
+            <button
+              className="btn btn-primary"
+              disabled={!valid || !deadlineValid}
+              onClick={() => startFlow({ mode: 'drop', claimDeadline: deadline })}
+            >
+              Create drop <ArrowRight size={16} />
+            </button>
+          </div>
           {!deadlineValid && <p className="fine-print">Pick a claim deadline in the future.</p>}
         </div>
       </div>

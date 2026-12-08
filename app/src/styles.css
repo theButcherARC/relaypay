@@ -1274,6 +1274,14 @@ textarea { resize: vertical; min-height: 96px; line-height: 1.5; }
 /* The batch total inside the sticky action bar shows on mobile only. */
 .actions-total { display: none; }
 
+/* The action bar wrapper is not a box of its own on desktop: its
+   children (total + primary action) lay out inside .batch-actions
+   exactly as if the wrapper were not there. The mobile query at the
+   bottom of this file turns it into the one fixed action bar, and the
+   rest of the .batch-actions block (schedule, deadline, hints) stays
+   in the form, in flow. */
+.sticky-actions { display: contents; }
+
 /* ---------- scoped refinements over the shared system ---------- */
 .app-shell .panel { border-radius: 20px; padding: 24px 26px; }
 .app-shell .stat-card { border-radius: 16px; }
@@ -1323,7 +1331,25 @@ textarea { resize: vertical; min-height: 96px; line-height: 1.5; }
   .topbar-utils .network-pill { display: none; }
   .pill-nav { grid-column: 1 / -1; grid-row: 2; justify-self: stretch; }
   .pill-nav-inner { margin: 0 auto; }
+
+  /* No horizontal overflow on phones: clip at the shell (clip, not
+     hidden, so the sticky top bar keeps working), and let grid and
+     flex children shrink instead of forcing the page wider than the
+     screen. */
+  .app-shell, .workspace { overflow-x: hidden; overflow-x: clip; }
   .workspace { padding: 18px 14px 128px; }
+  /* Pages with the fixed action bar need more room at the end, so the
+     last card clears the action bar as well as the tab bar. */
+  .workspace:has(.sticky-actions) { padding-bottom: 188px; }
+  .dash-grid > *, .dash-grid-2 > * { min-width: 0; }
+  .hero-card, .hero-card > * { min-width: 0; }
+  .panel-head > div { min-width: 0; }
+  .suggest-chip { max-width: 100%; }
+  .ai-entry { min-width: 0; }
+  .editor-row { grid-template-columns: minmax(0, 1fr) 110px 34px; }
+  .editor-row > input { min-width: 0; }
+  .field-label.inline { flex-wrap: wrap; }
+  .field-label.inline input { flex: 1 1 150px; min-width: 0; }
 
   /* Floating bottom tab bar. */
   .tabbar {
@@ -1359,8 +1385,8 @@ textarea { resize: vertical; min-height: 96px; line-height: 1.5; }
   .tabbar-centre.active .tabbar-centre-circle { background: var(--teal-deeper); }
 
   /* Dashboard stacks; quick actions become circular icon buttons. */
-  .dash-grid, .dash-grid-2 { grid-template-columns: 1fr; }
-  .hero-display { font-size: 31px; }
+  .dash-grid, .dash-grid-2 { grid-template-columns: minmax(0, 1fr); }
+  .hero-display { font-size: 30px; }
   .position-card { flex-direction: column; align-items: flex-start; }
   .qa-row { gap: 14px 10px; }
   .qa-btn {
@@ -1381,18 +1407,26 @@ textarea { resize: vertical; min-height: 96px; line-height: 1.5; }
   .row-amount { margin-left: 49px; }
   .lrow .icon-link { margin-left: auto; }
 
-  /* Editor pages: sticky bottom action pill bar above the tab bar,
-     and the floating totals bar rides above it. */
+  /* Editor pages get exactly ONE fixed bottom element: a compact bar
+     with the total and the primary action, directly above the tab bar.
+     It holds nothing else; the schedule and deadline controls and the
+     hints stay in the form where they belong. */
   .sticky-actions {
+    display: flex; align-items: center; gap: 10px;
     position: fixed; left: 12px; right: 12px; bottom: 92px; z-index: 70;
+    width: auto; margin: 0;
     background: var(--surface); border: 1px solid var(--hairline);
-    border-radius: 22px; box-shadow: var(--shadow-lift);
-    padding: 10px 12px; margin-top: 0;
-    max-width: 560px; margin-left: auto; margin-right: auto;
+    border-radius: 999px; box-shadow: var(--shadow-lift);
+    padding: 8px 8px 8px 18px;
   }
-  .actions-total { display: inline-flex; align-items: center; gap: 7px; font-size: 13px; color: var(--muted); font-weight: 600; margin-right: auto; }
+  .sticky-actions .btn { flex: none; }
+  .actions-total { display: inline-flex; align-items: center; gap: 7px; font-size: 13px; color: var(--muted); font-weight: 600; margin-right: auto; min-width: 0; white-space: nowrap; }
   .actions-total strong { color: var(--ink); font-size: 15px; font-variant-numeric: tabular-nums; }
-  .app-shell .editor-actions { bottom: 166px; }
+
+  /* The editor totals bar is static in-flow content on mobile: it sits
+     under the recipient rows inside the form, never pinned, never
+     floating over fields. */
+  .app-shell .editor-actions { position: static; margin: 14px 0 0; }
 
   /* Review drawer becomes a bottom sheet. */
   .review-drawer {
@@ -1404,5 +1438,17 @@ textarea { resize: vertical; min-height: 96px; line-height: 1.5; }
   .review-drawer.closing { animation: sheet-out 0.2s ease-in both; }
 
   .dark-card { flex-direction: column; align-items: flex-start; gap: 16px; }
-  .app-shell .panel { padding: 20px; }
+
+  /* Create-form cards breathe a little less on phones. */
+  .app-shell .panel { padding: 18px; }
+
+  /* Page intro and description copy: 15px with a tighter line height
+     on phones, so a long description does not turn the card into a
+     wall of text. */
+  .panel-head p, .ai-heading p { font-size: 15px; line-height: 1.45; }
+  .hero-facts { line-height: 1.5; }
+
+  /* The step indicator fits on one line on a 390px screen. */
+  .step-indicator { flex-wrap: nowrap; gap: 5px; font-size: 12px; margin-bottom: 14px; }
+  .step-indicator .step-item { gap: 4px; white-space: nowrap; }
 }

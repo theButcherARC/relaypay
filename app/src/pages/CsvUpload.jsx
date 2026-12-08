@@ -120,10 +120,15 @@ export default function CsvUpload({ startFlow }) {
                   </tbody>
                 </table>
               </div>
-              <div className="batch-actions sticky-actions">
-                <button className="btn btn-primary" onClick={() => { useParsed(); startFlow({ mode: 'pay' }, parsed.rows); }}>
-                  Pay now
-                </button>
+              <div className="batch-actions">
+                {/* .sticky-actions: display:contents on desktop, the one
+                    fixed action bar on mobile (see BulkPay BatchActions). */}
+                <div className="sticky-actions">
+                  <span className="actions-total">Total <strong>{fmt(validation.total)} {TOKEN_SYMBOL}</strong></span>
+                  <button className="btn btn-primary" onClick={() => { useParsed(); startFlow({ mode: 'pay' }, parsed.rows); }}>
+                    Pay now
+                  </button>
+                </div>
                 <span className="fine-print">Or load it into the shared batch draft and schedule it from Bulk Pay.</span>
                 <button className="btn btn-outline" onClick={useParsed}>Load into batch draft</button>
               </div>
