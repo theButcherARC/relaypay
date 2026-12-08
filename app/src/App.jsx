@@ -2,7 +2,7 @@ import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from 're
 import {
   LayoutDashboard, Users, Upload, Sparkles, CalendarDays, Gift, PiggyBank,
   ArrowRight, ExternalLink, ShieldCheck, Wallet, LogOut, FileCode2,
-  CheckCircle2, FileSpreadsheet, AlertTriangle, Lock,
+  CheckCircle2, FileSpreadsheet, AlertTriangle, Lock, Link2,
 } from 'lucide-react';
 import { useAccount, useConnect, useDisconnect, useChainId, useSwitchChain } from 'wagmi';
 import { injected } from 'wagmi/connectors';
@@ -18,6 +18,8 @@ import RelayPools from './pages/RelayPools.jsx';
 import RelayDrops from './pages/RelayDrops.jsx';
 import Review, { Success } from './pages/Review.jsx';
 import Claim from './pages/Claim.jsx';
+import PayLink from './pages/PayLink.jsx';
+import Pay, { parsePayLink } from './pages/Pay.jsx';
 
 const NAV_ITEMS = [
   { key: 'dashboard', label: 'Dashboard', icon: LayoutDashboard },
@@ -27,6 +29,7 @@ const NAV_ITEMS = [
   { key: 'scheduled', label: 'Scheduled', icon: CalendarDays },
   { key: 'pools', label: 'RelayPools', icon: PiggyBank },
   { key: 'drops', label: 'RelayDrops', icon: Gift },
+  { key: 'paylink', label: 'Pay Link', icon: Link2 },
 ];
 
 // Mobile bottom tab bar (Mobbin pattern): five slots, AI rides in the
@@ -671,6 +674,7 @@ export default function App() {
     const m = window.location.hash.match(/^#claim\/(\d+)/);
     return m ? m[1] : null;
   }, []);
+  const payLink = useMemo(() => parsePayLink(window.location.hash), []);
   const [inApp, setInApp] = useState(false);
   const [view, setView] = useState('dashboard');
   const [flowState, setFlowState] = useState(null); // { flow, rows, from }
@@ -678,6 +682,7 @@ export default function App() {
   const [result, setResult] = useState(null);
   const { rows: draftRows } = useDraft();
 
+  if (payLink !== null) return <Pay link={payLink} />;
   if (claimMatch !== null) return <Claim dropId={claimMatch} />;
   if (!inApp) return <Landing enter={() => setInApp(true)} />;
 
@@ -718,6 +723,7 @@ export default function App() {
               {view === 'scheduled' && <Scheduled />}
               {view === 'pools' && <RelayPools />}
               {view === 'drops' && <RelayDrops startFlow={startFlow} />}
+              {view === 'paylink' && <PayLink />}
             </>
           )}
         </ViewSwap>

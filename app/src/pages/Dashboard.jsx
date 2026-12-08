@@ -1,7 +1,7 @@
 import React, { useRef, useState } from 'react';
 import {
   Send, Users, CalendarDays, Upload, Sparkles, Plus,
-  ExternalLink, Clock3, Gift, AlertTriangle, PiggyBank, ArrowRight,
+  ExternalLink, Clock3, Gift, AlertTriangle, PiggyBank, ArrowRight, Link2,
 } from 'lucide-react';
 import { useAccount, useChainId } from 'wagmi';
 import { CHAIN_ID, TOKEN_SYMBOL, txUrl } from '../config.js';
@@ -97,6 +97,9 @@ export default function Dashboard({ go }) {
             </button>
             <button className="qa-btn" onClick={() => go('drops')}>
               <span className="qa-icon"><Gift size={16} /></span> New drop
+            </button>
+            <button className="qa-btn" onClick={() => go('paylink')}>
+              <span className="qa-icon"><Link2 size={16} /></span> Pay link
             </button>
           </div>
         </section>
