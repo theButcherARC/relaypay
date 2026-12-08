@@ -3,6 +3,7 @@ import { Upload, FileSpreadsheet, Download, AlertCircle, CheckCircle2 } from 'lu
 import { useDraft, newRow, validateBatch, isValidAddress, parseAmount, fmt } from '../lib.jsx';
 import { TOKEN_SYMBOL } from '../config.js';
 import { BatchActions } from './BulkPay.jsx';
+import StepIndicator from '../components/StepIndicator.jsx';
 
 const SAMPLE = `address,amount,label
 0x1111111111111111111111111111111111111111,250,Design invoice
@@ -68,7 +69,7 @@ export default function CsvUpload({ startFlow }) {
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = 'relaypay-sample.csv';
+    a.download = 'relaypay-template.csv';
     a.click();
     URL.revokeObjectURL(url);
   };
@@ -81,12 +82,21 @@ export default function CsvUpload({ startFlow }) {
 
   return (
     <div className="panel">
+      <StepIndicator steps={[
+        { label: 'Upload', state: 'current' },
+        { label: 'Review', state: 'todo' },
+        { label: 'Sign', state: 'todo' },
+      ]} />
       <div className="panel-head">
         <div>
           <h3>Import recipients from CSV</h3>
-          <p>Columns: <code>address,amount</code> required, <code>label</code> optional. Bad rows are flagged, never silently dropped.</p>
+          <p>Bad rows are flagged with reasons, never silently dropped.</p>
         </div>
-        <button className="btn btn-outline btn-sm" onClick={downloadSample}><Download size={15} /> Sample CSV</button>
+      </div>
+
+      <div className="csv-template-row">
+        <button className="btn btn-outline btn-sm" onClick={downloadSample}><Download size={15} /> Download template (.csv)</button>
+        <span>Columns: <code>address, amount, label</code>. The first two are required, label is optional.</span>
       </div>
 
       <label
@@ -96,7 +106,7 @@ export default function CsvUpload({ startFlow }) {
         onDrop={(e) => { e.preventDefault(); setDragOver(false); onFile(e.dataTransfer.files?.[0]); }}
       >
         <Upload size={25} />
-        <b>Drop a CSV file here or browse</b>
+        <b>{dragOver ? 'Drop to add' : 'Drop a CSV file here or browse'}</b>
         <span>Your file is parsed in the browser, nothing is uploaded anywhere.</span>
         <input type="file" accept=".csv,text/csv" onChange={(e) => onFile(e.target.files?.[0])} />
       </label>
@@ -149,7 +159,7 @@ export default function CsvUpload({ startFlow }) {
               </div>
             </>
           ) : (
-            <div className="alert warning"><AlertCircle size={16} /> No valid rows found in this file. Check the format against the sample CSV.</div>
+            <div className="alert warning" role="status"><AlertCircle size={20} /><div><b>No valid rows found</b><p>Check the file format against the template CSV above.</p></div></div>
           )}
         </>
       )}

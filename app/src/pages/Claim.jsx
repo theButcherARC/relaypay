@@ -101,7 +101,7 @@ export default function Claim({ dropId }) {
                   Switch to Aevum Testnet
                 </button>
               ) : done || alreadyClaimed ? (
-                <div className="alert success"><CheckCircle2 size={16} /> {done ? 'Claimed. The tUSD8 is in your wallet.' : 'This wallet has already claimed its share.'}</div>
+                <div className="alert success" role="status"><CheckCircle2 size={16} /> {done ? 'Claimed. The tUSD8 is in your wallet.' : 'This wallet has already claimed its share.'}</div>
               ) : allocation > 0n ? (
                 <>
                   <div className="claim-amount">
@@ -109,7 +109,7 @@ export default function Claim({ dropId }) {
                     <strong>{fmt(allocation)} {TOKEN_SYMBOL}</strong>
                   </div>
                   {expired ? (
-                    <div className="alert warning"><Clock3 size={16} /> The claim deadline has passed for this drop.</div>
+                    <div className="alert warning" role="status"><Clock3 size={16} /> The claim deadline has passed for this drop.</div>
                   ) : (
                     <button className="btn btn-primary full" onClick={claim} disabled={busy || !eligible}>
                       {busy ? <><Loader2 size={16} className="spin" /> Claiming</> : <>Claim {fmt(allocation)} {TOKEN_SYMBOL}</>}
@@ -117,9 +117,9 @@ export default function Claim({ dropId }) {
                   )}
                 </>
               ) : (
-                <div className="alert warning"><Users size={16} /> Wallet {short(address)} is not on this drop's list. If you expected a share, ask the creator to check the address they used.</div>
+                <div className="alert warning" role="status"><Users size={16} /> Wallet {short(address)} is not on this drop's list. If you expected a share, ask the creator to check the address they used.</div>
               )}
-              {error && <div className="alert error"><XCircle size={16} /> {error}</div>}
+              {error && <div className="alert error" role="alert"><XCircle size={16} /> {error}</div>}
             </>
           )}
         </div>

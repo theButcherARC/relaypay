@@ -1,7 +1,7 @@
 import React, { useMemo, useState } from 'react';
 import {
   PiggyBank, Users, Target, Loader2, XCircle, CheckCircle2, ShieldCheck,
-  AlertTriangle, ArrowRight, ExternalLink,
+  AlertTriangle, ArrowRight, ExternalLink, Lock,
 } from 'lucide-react';
 import { useAccount, usePublicClient, useReadContract, useWriteContract } from 'wagmi';
 import { fmt, parseAmount, short, isValidAddress, checksum, useNow, timeLeft, fmtDateTime } from '../lib.jsx';
@@ -85,13 +85,15 @@ function PoolCard({ pool, address, allowance, refreshAllowance, refetch }) {
   const goalValid = goalAmount !== null && goalAmount > 0n && pool.totalCollected + goalAmount <= pool.goalAmount;
 
   const pct = pool.goalAmount > 0n ? Number((pool.totalCollected * 100n) / pool.goalAmount) : 0;
+  const goalRemaining = pool.goalAmount > pool.totalCollected ? pool.goalAmount - pool.totalCollected : 0n;
 
   return (
     <div className="panel">
       <div className="panel-head">
         <div>
+          <span className="pool-type">{isCommittee ? 'Committee pool' : 'Goal pool'}</span>
           <h3>
-            {isCommittee ? 'Committee pool' : 'Goal pool'} #{pool.id}
+            Pool #{pool.id}
             {isCreator && <span className="fine-print"> · created by you</span>}
           </h3>
           <p>
@@ -118,28 +120,57 @@ function PoolCard({ pool, address, allowance, refreshAllowance, refetch }) {
       </div>
 
       {!isCommittee && (
-        <div className="cap-bar">
-          <div className="cap-bar-track"><div className="cap-bar-fill" style={{ width: `${Math.min(pct, 100)}%` }} /></div>
-          <div className="cap-bar-labels">
-            <span>Collected <b>{fmt(pool.totalCollected)} {TOKEN_SYMBOL}</b></span>
-            <span>Goal <b>{fmt(pool.goalAmount)} {TOKEN_SYMBOL}</b></span>
+        <div style={{ marginBottom: 14 }}>
+          <div className="progress-line">
+            <b>{fmt(pool.totalCollected)} of {fmt(pool.goalAmount)} {TOKEN_SYMBOL}</b>
+            <span className="progress-pct">{pct}%</span>
           </div>
+          <div className="progress-track"><div className="progress-fill" style={{ width: `${Math.min(pct, 100)}%` }} /></div>
+          <div className="progress-sub">
+            {goalRemaining > 0n ? `${fmt(goalRemaining)} ${TOKEN_SYMBOL} to go` : 'Goal reached'}
+          </div>
+          <div className="escrow-line"><Lock size={13} /> Held in escrow by the contract until the pool is closed.</div>
+        </div>
+      )}
+
+      {isCommittee && pool.status === 1 && (
+        <div style={{ marginBottom: 14 }}>
+          <div className="progress-line">
+            <b>{pool.cyclePaidCount} of {pool.joinedCount} paid this cycle</b>
+            <span className="progress-pct">Cycle {Math.min(pool.currentCycle + 1, pool.memberCount)} of {pool.memberCount}</span>
+          </div>
+          <div className="progress-track">
+            <div className="progress-fill" style={{ width: `${pool.joinedCount > 0 ? Math.min(100, (pool.cyclePaidCount * 100) / pool.joinedCount) : 0}%` }} />
+          </div>
+          <div className="escrow-line"><Lock size={13} /> Deposits are locked in the contract and returned at completion, unless they cover a missed payment.</div>
         </div>
       )}
 
       <div>
-        {details.map((d) => (
+        {details.map((d) => {
+          const isYou = address && d.address.toLowerCase() === address.toLowerCase();
+          const isOrganiser = d.address.toLowerCase() === pool.creator.toLowerCase();
+          return (
           <div className="list-row" key={d.address}>
+            <span className="avatar-initials">{d.address.slice(2, 4).toUpperCase()}</span>
             <div>
-              <b className="mono">{short(d.address)}{address && d.address.toLowerCase() === address.toLowerCase() ? ' (you)' : ''}</b>
+              <b className="mono">{short(d.address)}{isOrganiser && <> <span className="member-tag">Organiser</span></>}{isYou && <> <span className="member-tag">You</span></>}</b>
               <span>
                 {!d.info ? '...' : d.info.removed ? 'Removed' : d.info.joined ? `Joined ${fmtDateTime(d.info.consentAt)}` : 'Invited, not joined yet'}
                 {d.info?.receivedPot && ' · received a pot'}
-                {isCommittee && pool.status === 1 && d.info?.joined && !d.info?.removed && (d.paidThisCycle ? ' · paid this cycle' : ' · not paid this cycle')}
-                {isCommittee && d.info && d.info.deposit > 0n && ` · deposit ${fmt(d.info.deposit)} ${TOKEN_SYMBOL}`}
-                {!isCommittee && d.info && d.info.contributedTotal > 0n && ` · gave ${fmt(d.info.contributedTotal)} ${TOKEN_SYMBOL}`}
               </span>
             </div>
+            {d.info && (isCommittee ? d.info.deposit > 0n : d.info.contributedTotal > 0n) && (
+              <div className="member-amount">
+                <b>{fmt(isCommittee ? d.info.deposit : d.info.contributedTotal)} {TOKEN_SYMBOL}</b>
+                <span>{isCommittee ? 'deposit' : 'contributed'}</span>
+              </div>
+            )}
+            {isCommittee && pool.status === 1 && d.info?.joined && !d.info?.removed && (
+              d.paidThisCycle
+                ? <span className="status-pill ok">Paid</span>
+                : <span className="status-pill warn">Due</span>
+            )}
             {d.info?.defaulted && <span className="status-pill bad">Defaulter, onchain record</span>}
             {overdue && d.info?.joined && !d.info?.removed && !d.paidThisCycle && (
               <button className="btn btn-outline btn-sm" disabled={!!busy} onClick={() => call('miss', 'markMissed', [BigInt(pool.id), d.address])}>
@@ -147,7 +178,8 @@ function PoolCard({ pool, address, allowance, refreshAllowance, refetch }) {
               </button>
             )}
           </div>
-        ))}
+          );
+        })}
       </div>
 
       {isCommittee && details.length > 0 && (
@@ -161,7 +193,7 @@ function PoolCard({ pool, address, allowance, refreshAllowance, refetch }) {
         </p>
       )}
 
-      {error && <div className="alert error"><XCircle size={16} /> {error}</div>}
+      {error && <div className="alert error" role="alert"><XCircle size={20} /><div><b>Something went wrong</b><p>{error}</p></div></div>}
 
       <div className="batch-actions">
         {my && !my.joined && my.invited && pool.status !== 2 && pool.status !== 3 && (
@@ -306,8 +338,9 @@ export default function RelayPools() {
   return (
     <>
       {!POOLS_DEPLOYED && (
-        <div className="alert warning">
-          <AlertTriangle size={16} /> The RelayPools contract is written and tested (13 of 13 tests passing) and is being deployed to Aevum Testnet. Creating and joining pools opens the moment the contract address lands here.
+        <div className="alert warning" role="status">
+          <AlertTriangle size={20} />
+          <div><b>Pools are not live yet</b><p>The RelayPools contract is written and tested (13 of 13 tests passing) and is being deployed to Aevum Testnet. Creating and joining pools opens the moment the contract address lands here.</p></div>
         </div>
       )}
 
@@ -351,7 +384,7 @@ export default function RelayPools() {
             <span>Cycles</span><b>{cParsed.list.length}, one pot per member</b>
           </div>
         )}
-        {done === 'committee' && <div className="alert success"><CheckCircle2 size={16} /> Committee pool created. Invited members can now sign their consent and join below.</div>}
+        {done === 'committee' && <div className="alert success" role="status"><CheckCircle2 size={20} /><div><b>Committee pool created</b><p>Invited members can now sign their consent and join below.</p></div></div>}
       </div>
 
       <div className="panel">
@@ -408,10 +441,10 @@ export default function RelayPools() {
             {gDeadline && <><span>Deadline</span><b>{fmtDateTime(deadlineTs)}</b></>}
           </div>
         )}
-        {done === 'goal' && <div className="alert success"><CheckCircle2 size={16} /> Goal pool created. Invited members can now sign their consent and join below.</div>}
+        {done === 'goal' && <div className="alert success" role="status"><CheckCircle2 size={20} /><div><b>Goal pool created</b><p>Invited members can now sign their consent and join below.</p></div></div>}
       </div>
 
-      {error && <div className="alert error"><XCircle size={16} /> {error}</div>}
+      {error && <div className="alert error" role="alert"><XCircle size={20} /><div><b>Something went wrong</b><p>{error}</p></div></div>}
 
       <div className="panel-head" style={{ marginTop: 6 }}>
         <div><h3 style={{ fontSize: 17 }}>My pools</h3></div>
@@ -425,7 +458,7 @@ export default function RelayPools() {
           <PoolCard key={p.id} pool={p} address={address} allowance={allowance} refreshAllowance={refreshAllowance} refetch={refetch} />
         ))
       ) : (
-        <div className="panel"><div className="empty-state compact"><PiggyBank /><b>No pools yet</b><span>Create one above, or ask a pool creator to invite this wallet.</span></div></div>
+        <div className="panel"><div className="empty-state"><PiggyBank /><b>No pools yet</b><span>Create a committee pool to save in rotation, or a goal pool to collect toward one amount, using the forms above.</span><span>Joining a pool instead? Ask the pool creator to invite this wallet.</span></div></div>
       )}
     </>
   );

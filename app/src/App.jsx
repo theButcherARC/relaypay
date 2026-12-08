@@ -5,7 +5,7 @@ import {
 } from 'lucide-react';
 import { useAccount, useConnect, useDisconnect, useChainId, useSwitchChain } from 'wagmi';
 import { injected } from 'wagmi/connectors';
-import { CHAIN_ID, RELAYPAY_ADDRESS, RELAYPOOLS_ADDRESS, POOLS_DEPLOYED, TUSD8_ADDRESS, addressUrl, txUrl } from './config.js';
+import { CHAIN_ID, RELAYPAY_ADDRESS, RELAYPOOLS_ADDRESS, POOLS_DEPLOYED, addressUrl, txUrl } from './config.js';
 import { useChainStats } from './hooks.js';
 import { useDraft, short } from './lib.jsx';
 import Dashboard from './pages/Dashboard.jsx';
@@ -18,14 +18,20 @@ import RelayDrops from './pages/RelayDrops.jsx';
 import Review, { Success } from './pages/Review.jsx';
 import Claim from './pages/Claim.jsx';
 
-const NAV = [
-  { key: 'dashboard', label: 'Dashboard', icon: LayoutDashboard },
-  { key: 'bulk', label: 'Bulk Pay', icon: Users },
-  { key: 'csv', label: 'CSV Upload', icon: Upload },
-  { key: 'ai', label: 'AI', icon: Sparkles },
-  { key: 'scheduled', label: 'Scheduled Payments', icon: CalendarDays },
-  { key: 'pools', label: 'RelayPools', icon: PiggyBank },
-  { key: 'drops', label: 'RelayDrops', icon: Gift },
+const NAV_GROUPS = [
+  { label: null, items: [
+    { key: 'dashboard', label: 'Dashboard', icon: LayoutDashboard },
+  ] },
+  { label: 'Payments', items: [
+    { key: 'bulk', label: 'Bulk Pay', icon: Users },
+    { key: 'csv', label: 'CSV Upload', icon: Upload },
+    { key: 'ai', label: 'AI', icon: Sparkles },
+    { key: 'scheduled', label: 'Scheduled Payments', icon: CalendarDays },
+  ] },
+  { label: 'Products', items: [
+    { key: 'pools', label: 'RelayPools', icon: PiggyBank },
+    { key: 'drops', label: 'RelayDrops', icon: Gift },
+  ] },
 ];
 
 const PAGE_TITLES = {
@@ -158,22 +164,23 @@ function Landing({ enter }) {
               <span className="bracket">Live onchain proof</span>
               <span className="live-dot">Live</span>
             </div>
-            <div className="proof-row"><span>Network</span><b>Aevum Testnet, chain 44005</b></div>
+            <div className="proof-stats">
+              <div className="proof-stat"><strong>2</strong><span>Contracts verified onchain</span></div>
+              <div className="proof-stat"><strong>40/40</strong><span>Contract tests passing</span></div>
+              <div className="proof-stat"><strong>1st</strong><span>Batch paid onchain</span></div>
+            </div>
             <div className="proof-row"><span>Payments contract</span><a className="mono" href={addressUrl(RELAYPAY_ADDRESS)} target="_blank" rel="noreferrer">{short(RELAYPAY_ADDRESS)} <ExternalLink size={12} /></a></div>
             <div className="proof-row"><span>Pools contract</span>{POOLS_DEPLOYED
               ? <a className="mono" href={addressUrl(RELAYPOOLS_ADDRESS)} target="_blank" rel="noreferrer">{short(RELAYPOOLS_ADDRESS)} <ExternalLink size={12} /></a>
               : <b>Deploying on Aevum Testnet</b>}</div>
-            <div className="proof-row"><span>Token</span><a className="mono" href={addressUrl(TUSD8_ADDRESS)} target="_blank" rel="noreferrer">tUSD8, 6 decimals <ExternalLink size={12} /></a></div>
-            <div className="proof-row"><span>Deploy tx</span><a className="mono" href={txUrl('0xb72fb4bb183b9dd4642685f9b94099a123656e09ed7f0184f13dc4057dba6e3c')} target="_blank" rel="noreferrer">0xb72f...6e3c <ExternalLink size={12} /></a></div>
             <div className="proof-row"><span>First batch paid</span><a className="mono" href={txUrl('0x279266faf1704e739e4c9db5dbaa361de604cabb45cda174fe32c98ec922428f')} target="_blank" rel="noreferrer">0x2792...428f <ExternalLink size={12} /></a></div>
             <div className="proof-row"><span>Latest block</span><b className="mono">{blockNumber ? blockNumber.toString() : '...'}</b></div>
-            <div className="proof-row"><span>Contract tests</span><b>40 / 40 passing</b></div>
           </div>
         </div>
       </section>
 
       <section className="features reveal" id="features">
-        <span className="bracket">What it does</span>
+        <span className="bracket">01, What it does</span>
         {[
           ['01', 'Bulk Pay', 'Add up to 50 recipients by hand. One reviewed batch, one signature, one transaction.'],
           ['02', 'CSV Upload', 'Drop in a spreadsheet export. Bad rows are flagged with reasons before anything is signed.'],
@@ -191,39 +198,79 @@ function Landing({ enter }) {
       </section>
 
       <section className="how reveal" id="how">
-        <span className="bracket">How it works</span>
+        <span className="bracket">02, How it works</span>
         <div className="steps-grid">
-          <div><b>Prepare</b><p>Build the batch by hand, by CSV, or in words.</p></div>
-          <div><b>Review</b><p>Every recipient, amount, cap and deadline is shown before you sign. Nothing moves on a summary.</p></div>
-          <div><b>Relay</b><p>Pay now, schedule it for the agent, or drop it as a claim link. The agent can never change its limits. Only the owner can.</p></div>
+          <div><span className="step-num">01</span><b>Prepare</b><p>Build the batch by hand, by CSV, or in words.</p></div>
+          <div><span className="step-num">02</span><b>Review</b><p>Every recipient, amount, cap and deadline is shown before you sign. Nothing moves on a summary.</p></div>
+          <div><span className="step-num">03</span><b>Relay</b><p>Pay now, schedule it for the agent, or drop it as a claim link. The agent can never change its limits. Only the owner can.</p></div>
         </div>
       </section>
 
       <section className="security reveal">
-        <span className="bracket">Security and permission model</span>
-        <div className="security-grid">
-          <div className="security-card">
-            <ShieldCheck size={20} />
-            <b>Limits live onchain</b>
-            <p>The agent can only pay inside the per-batch cap, total cap and expiry the owner sets in the contract. It cannot raise them, ever.</p>
+        <span className="bracket">03, Security</span>
+        <div className="security-clusters">
+          <div className="security-cluster">
+            <h4>Where the money sits</h4>
+            <div className="security-item">
+              <ShieldCheck size={20} />
+              <div>
+                <b>Limits live onchain</b>
+                <p>The agent can only pay inside the per-batch cap, total cap and expiry the owner sets in the contract. It cannot raise them, ever.</p>
+              </div>
+            </div>
+            <div className="security-item">
+              <Gift size={20} />
+              <div>
+                <b>Drops sit in escrow</b>
+                <p>A drop total locks in the RelayPay contract until each listed wallet claims its share, or the deadline passes and the rest returns to the creator.</p>
+              </div>
+            </div>
+            <div className="security-item">
+              <PiggyBank size={20} />
+              <div>
+                <b>Pools hold their own funds</b>
+                <p>Pool deposits and contributions sit in the RelayPools contract, under rules frozen at creation that no one can edit afterwards.</p>
+              </div>
+            </div>
           </div>
-          <div className="security-card">
-            <FileCode2 size={20} />
-            <b>AI drafts, humans sign</b>
-            <p>The AI page only prepares a draft. Every immediate payment is reviewed line by line and signed by the owner. The AI never signs.</p>
+          <div className="security-cluster">
+            <h4>How each payment is checked</h4>
+            <div className="security-item">
+              <FileCode2 size={20} />
+              <div>
+                <b>AI drafts, humans sign</b>
+                <p>The AI page only prepares a draft. Every immediate payment is reviewed line by line and signed by the owner. The AI never signs.</p>
+              </div>
+            </div>
+            <div className="security-item">
+              <ShieldCheck size={20} />
+              <div>
+                <b>Review before signing</b>
+                <p>Recipients, amounts, caps and deadlines are shown and checked on the Review screen before any signature is asked for.</p>
+              </div>
+            </div>
+            <div className="security-item">
+              <Wallet size={20} />
+              <div>
+                <b>Revocable any time</b>
+                <p>Cancel a single schedule or revoke the whole agent permission in one transaction. Control never leaves the owner wallet.</p>
+              </div>
+            </div>
           </div>
-          <div className="security-card">
-            <Wallet size={20} />
-            <b>Revocable any time</b>
-            <p>Cancel a single schedule or revoke the whole agent permission in one transaction. Control never leaves the owner wallet.</p>
-          </div>
+        </div>
+        <div className="security-strip">
+          <span>Both contracts are verified on the Aevum explorer, source and all.</span>
+          <a href={addressUrl(RELAYPAY_ADDRESS)} target="_blank" rel="noreferrer">View the payments contract <ExternalLink size={12} /></a>
         </div>
       </section>
 
       <section className="final-cta reveal">
         <h2>Your money moves when you say so.</h2>
         <p>Open the app, connect a wallet on Aevum Testnet, and send your first reviewed batch in minutes.</p>
-        <button className="btn btn-dark btn-lg" onClick={enter}>Launch App <ArrowRight size={16} /></button>
+        <div className="hero-cta">
+          <button className="btn btn-dark btn-lg" onClick={enter}>Launch App <ArrowRight size={16} /></button>
+          <a className="btn btn-outline btn-lg" href="#features">Explore Features</a>
+        </div>
       </section>
 
       <footer className="land-footer">
@@ -269,14 +316,19 @@ export default function App() {
           <Brand dark />
         </button>
         <nav className="side-nav">
-          {NAV.map(({ key, label, icon: Icon }) => (
-            <button
-              key={key}
-              className={`side-item${view === key && !flowState && !result ? ' active' : ''}`}
-              onClick={() => go(key)}
-            >
-              <Icon size={18} /> {label}
-            </button>
+          {NAV_GROUPS.map((group) => (
+            <React.Fragment key={group.label || 'top'}>
+              {group.label && <span className="side-group-label">{group.label}</span>}
+              {group.items.map(({ key, label, icon: Icon }) => (
+                <button
+                  key={key}
+                  className={`side-item${view === key && !flowState && !result ? ' active' : ''}`}
+                  onClick={() => go(key)}
+                >
+                  <Icon size={16} /> {label}
+                </button>
+              ))}
+            </React.Fragment>
           ))}
         </nav>
         <div className="side-foot">

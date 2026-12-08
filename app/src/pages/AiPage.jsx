@@ -1,6 +1,7 @@
 import React, { useMemo, useState } from 'react';
 import { Sparkles, LockKeyhole, AlertTriangle } from 'lucide-react';
 import BatchEditor from '../components/BatchEditor.jsx';
+import StepIndicator from '../components/StepIndicator.jsx';
 import { newRow, isValidAddress } from '../lib.jsx';
 import { BatchActions } from './BulkPay.jsx';
 import { useDraft } from '../lib.jsx';
@@ -83,6 +84,13 @@ export default function AiPage({ startFlow }) {
   );
 
   return (
+    <>
+    <StepIndicator steps={[
+      { label: 'Draft', state: draft?.length ? 'done' : 'current' },
+      { label: 'Editor', state: draft?.length ? 'current' : 'todo' },
+      { label: 'Review', state: 'todo' },
+      { label: 'Sign', state: 'todo' },
+    ]} />
     <div className="two-col ai-layout">
       <div className="panel">
         <div className="ai-heading">
@@ -114,11 +122,17 @@ export default function AiPage({ startFlow }) {
           {draft?.length ? <span className="draft-pill">Unapproved draft</span> : null}
         </div>
         {draft?.length ? (
-          <p className="subtle-note" style={{ marginTop: -6 }}>
-            {aiSource === 'groq'
-              ? 'Drafted by Groq AI (gpt-oss-120b). Check every line before you sign.'
-              : 'Drafted by the offline parser. The AI service was not reachable, so double check the amounts.'}
-          </p>
+          <div className="ai-banner">
+            <Sparkles size={17} />
+            <div>
+              <b>Drafted by AI, check amounts before review</b>
+              <span>
+                {aiSource === 'groq'
+                  ? 'Drafted by Groq AI (gpt-oss-120b). Check every line before you sign.'
+                  : 'Drafted by the offline parser. The AI service was not reachable, so double check the amounts.'}
+              </span>
+            </div>
+          </div>
         ) : null}
         {warnings.length > 0 && (
           <div className="issues-box">
@@ -139,5 +153,6 @@ export default function AiPage({ startFlow }) {
         )}
       </div>
     </div>
+    </>
   );
 }

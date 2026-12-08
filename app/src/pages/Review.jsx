@@ -1,11 +1,12 @@
 import React, { useMemo, useState } from 'react';
 import {
   ArrowLeft, ArrowRight, CheckCircle2, XCircle, AlertTriangle, ShieldCheck,
-  ExternalLink, Loader2, Copy, Check,
+  ExternalLink, Loader2, Copy, Check, Download,
 } from 'lucide-react';
 import { useAccount, useChainId, usePublicClient, useWriteContract, useSwitchChain } from 'wagmi';
 import { decodeEventLog } from 'viem';
 import { CHAIN_ID, RELAYPAY_ADDRESS, DEFAULT_AGENT_ADDRESS, TOKEN_SYMBOL, txUrl } from '../config.js';
+import StepIndicator from '../components/StepIndicator.jsx';
 import { RELAYPAY_ABI } from '../abi.js';
 import { relaypay, tusd8, useTokenBalance, useAllowance, useAgentInfo } from '../hooks.js';
 import { fmt, parseAmount, short, validateBatch, isValidAddress, checksum, fmtDateTime } from '../lib.jsx';
@@ -80,19 +81,54 @@ export default function Review({ flow, rows, onBack, onDone }) {
   const needsApprove = allowance < approveAmount;
 
   const checks = [];
-  checks.push({ ok: valid, label: 'Batch is valid', detail: valid ? `${rows.length} recipients, every address and amount checked.` : 'Fix the highlighted rows first.' });
-  checks.push({ ok: total <= balance, label: 'Balance covers the total', detail: `Balance ${fmt(balance)} ${TOKEN_SYMBOL}, batch total ${fmt(total)} ${TOKEN_SYMBOL}.` });
-  const dupWarning = warnings.find((w) => w.startsWith('Duplicate'));
-  checks.push({ ok: !dupWarning, warn: !!dupWarning, label: 'No duplicate addresses', detail: dupWarning || 'Every recipient appears once.' });
+  checks.push({ ok: valid, label: `${rows.length} recipient${rows.length === 1 ? '' : 's'}`, detail: valid ? 'Every address and amount checked.' : 'Fix the highlighted rows first.' });
+  checks.push({
+    ok: total <= balance,
+    label: `Total ${fmt(total)} ${TOKEN_SYMBOL}`,
+    detail: total <= balance
+      ? `Balance after: ${fmt(balance - total)} ${TOKEN_SYMBOL}.`
+      : `Your balance is ${fmt(balance)} ${TOKEN_SYMBOL}, short of the total.`,
+  });
   if (mode === 'schedule') {
-    checks.push({ ok: dueTime > now, label: 'Due time is in the future', detail: fmtDateTime(dueTime) });
     checks.push({
       ok: permissionCovers || agentInputsValid,
-      label: 'Agent permission covers this batch',
+      label: 'Agent permission and caps',
       detail: permissionCovers
         ? `Per-batch cap ${fmt(agent.perBatchCap)}, total cap ${fmt(agent.totalCap)}, valid until ${fmtDateTime(Number(agent.validUntil))}.`
         : 'A setAgent signature will set the permission first, with the limits below.',
     });
+    checks.push({
+      ok: true,
+      label: 'Mode: scheduled batch',
+      detail: `Due ${fmtDateTime(dueTime)}. The agent pays at the due time, inside the caps above.`,
+    });
+  } else if (mode === 'drop') {
+    checks.push({
+      ok: true,
+      label: 'Escrow',
+      detail: 'The total locks in the RelayPay contract until each listed wallet claims, or the deadline passes.',
+    });
+    checks.push({
+      ok: true,
+      label: 'Mode: claim drop',
+      detail: `Listed wallets claim their own share by ${fmtDateTime(claimDeadline)}.`,
+    });
+  } else {
+    checks.push({
+      ok: true,
+      label: 'No agent involved',
+      detail: 'You sign and pay directly. No permission is set and no agent can move these funds.',
+    });
+    checks.push({
+      ok: true,
+      label: 'Mode: pay now',
+      detail: 'One signature pays the whole batch in a single transaction.',
+    });
+  }
+  const dupWarning = warnings.find((w) => w.startsWith('Duplicate'));
+  checks.push({ ok: !dupWarning, warn: !!dupWarning, label: 'No duplicate addresses', detail: dupWarning || 'Every recipient appears once.' });
+  if (mode === 'schedule') {
+    checks.push({ ok: dueTime > now, label: 'Due time is in the future', detail: fmtDateTime(dueTime) });
   }
   if (mode === 'drop') {
     checks.push({ ok: claimDeadline > now, label: 'Claim deadline is in the future', detail: fmtDateTime(claimDeadline) });
@@ -158,6 +194,7 @@ export default function Review({ flow, rows, onBack, onDone }) {
         txHash: receipt.transactionHash,
         total,
         count: recipients.length,
+        rows: rows.map((r) => ({ address: (r.address || '').trim(), amount: r.amount, label: r.label || '' })),
         scheduleId: mode === 'schedule' ? createdId : null,
         dropId: mode === 'drop' ? createdId : null,
         dueTime,
@@ -195,6 +232,11 @@ export default function Review({ flow, rows, onBack, onDone }) {
   return (
     <div className="panel narrow">
       <button className="text-btn back-btn" onClick={onBack}><ArrowLeft size={15} /> Back</button>
+      <StepIndicator steps={[
+        { label: 'Editor', state: 'done' },
+        { label: 'Review', state: 'current' },
+        { label: 'Sign', state: 'todo' },
+      ]} />
       <div className="panel-head">
         <div>
           <h3>{title}</h3>
@@ -224,9 +266,11 @@ export default function Review({ flow, rows, onBack, onDone }) {
         {mode === 'drop' && <span>Claim by {fmtDateTime(claimDeadline)}</span>}
       </div>
 
-      <h4 className="checks-title">Sanity checks</h4>
-      <div className="checks">
-        {checks.map((c, i) => <CheckRow key={i} {...c} />)}
+      <div className="summary-card">
+        <h4 className="checks-title">Summary, checked before you sign</h4>
+        <div className="checks">
+          {checks.map((c, i) => <CheckRow key={i} {...c} />)}
+        </div>
       </div>
 
       {mode === 'schedule' && needsAgentStep && (
@@ -262,14 +306,18 @@ export default function Review({ flow, rows, onBack, onDone }) {
         {stepLabel('final', mode === 'pay' ? 'Pay the batch (batchPay)' : mode === 'schedule' ? 'Create the schedule (createBatchSchedule)' : 'Create the drop and lock the escrow (createDrop)')}
       </div>
 
-      {errorMsg && <div className="alert error"><XCircle size={16} /> {errorMsg}</div>}
+      {errorMsg && <div className="alert error" role="alert"><XCircle size={20} /><div><b>Something went wrong</b><p>{errorMsg}</p></div></div>}
       {wrongChain ? (
         <button className="btn btn-primary full" onClick={() => switchChain({ chainId: CHAIN_ID })}>
           Switch to Aevum Testnet to continue
         </button>
       ) : (
         <button className="btn btn-primary full" onClick={execute} disabled={blocking || running || !address}>
-          {running ? <><Loader2 size={16} className="spin" /> Working</> : <>Sign and {mode === 'pay' ? 'pay' : mode === 'schedule' ? 'schedule' : 'create drop'} <ArrowRight size={16} /></>}
+          {running ? <><Loader2 size={16} className="spin" /> Working</> : mode === 'pay'
+            ? <>Sign and pay {fmt(total)} {TOKEN_SYMBOL} to {recipients.length} {recipients.length === 1 ? 'person' : 'people'} <ArrowRight size={16} /></>
+            : mode === 'schedule'
+              ? <>Sign and schedule {fmt(total)} {TOKEN_SYMBOL} to {recipients.length} {recipients.length === 1 ? 'person' : 'people'} <ArrowRight size={16} /></>
+              : <>Sign and create drop of {fmt(total)} {TOKEN_SYMBOL} <ArrowRight size={16} /></>}
         </button>
       )}
       {!address && <p className="fine-print">Connect your wallet first.</p>}
@@ -287,8 +335,33 @@ export function Success({ result, go }) {
     try { await navigator.clipboard.writeText(claimLink); setCopied(true); setTimeout(() => setCopied(false), 2000); } catch { /* ignore */ }
   };
 
+  const downloadReceipt = () => {
+    const esc = (v) => {
+      const s = String(v ?? '');
+      return /[",\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
+    };
+    const lines = [
+      'address,amount,label',
+      ...(result.rows || []).map((r) => [esc(r.address), esc(r.amount), esc(r.label)].join(',')),
+      `total,${fmt(result.total)},${TOKEN_SYMBOL}`,
+      `transaction,${result.txHash},`,
+    ];
+    const blob = new Blob([lines.join('\n')], { type: 'text/csv' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'relaypay-receipt.csv';
+    a.click();
+    URL.revokeObjectURL(url);
+  };
+
   return (
     <div className="panel narrow success-panel">
+      <StepIndicator steps={[
+        { label: 'Editor', state: 'done' },
+        { label: 'Review', state: 'done' },
+        { label: 'Sign', state: 'done' },
+      ]} />
       <CheckCircle2 size={44} className="ok" />
       <h3>
         {result.mode === 'pay' ? 'Batch paid' : result.mode === 'schedule' ? 'Batch scheduled' : 'Drop created'}
@@ -310,6 +383,9 @@ export function Success({ result, go }) {
       )}
       <div className="success-actions">
         <button className="btn btn-primary" onClick={() => go('dashboard')}>Go to Dashboard</button>
+        {result.rows?.length > 0 && (
+          <button className="btn btn-outline" onClick={downloadReceipt}><Download size={15} /> Download CSV receipt</button>
+        )}
         <button className="btn btn-outline" onClick={() => go(result.mode === 'drop' ? 'drops' : result.mode === 'schedule' ? 'scheduled' : 'bulk')}>
           {result.mode === 'drop' ? 'Back to RelayDrops' : result.mode === 'schedule' ? 'Back to Scheduled' : 'New batch'}
         </button>

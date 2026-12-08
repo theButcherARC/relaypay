@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { ArrowRight, CalendarDays } from 'lucide-react';
 import BatchEditor from '../components/BatchEditor.jsx';
+import StepIndicator from '../components/StepIndicator.jsx';
 import { useDraft, validateBatch } from '../lib.jsx';
 
 export function BatchActions({ startFlow, scheduleLabel = 'Schedule this batch' }) {
@@ -32,6 +33,11 @@ export default function BulkPay({ startFlow }) {
   const { rows, setRows, setSource } = useDraft();
   return (
     <div className="panel">
+      <StepIndicator steps={[
+        { label: 'Editor', state: 'current' },
+        { label: 'Review', state: 'todo' },
+        { label: 'Sign', state: 'todo' },
+      ]} />
       <div className="panel-head">
         <div>
           <h3>Recipient batch</h3>

@@ -1,17 +1,16 @@
 import React from 'react';
 import {
-  Send, Users, CalendarDays, Upload, Sparkles, Wallet, ShieldCheck,
-  ExternalLink, Clock3, Gift, AlertTriangle,
+  Send, Users, CalendarDays, Upload, Sparkles,
+  ExternalLink, Clock3, Gift, AlertTriangle, ChevronRight,
 } from 'lucide-react';
 import { useAccount, useChainId } from 'wagmi';
 import { CHAIN_ID, TOKEN_SYMBOL, txUrl } from '../config.js';
 import { useTokenBalance, useAgentInfo, useSchedules, useRecentActivity, STATUS_LABEL } from '../hooks.js';
 import { fmt, short, useNow, timeLeft, fmtDateTime } from '../lib.jsx';
 
-function Stat({ label, value, icon: Icon, sub, className = '' }) {
+function Stat({ label, value, sub, className = '' }) {
   return (
     <div className={`stat-card ${className}`}>
-      <div className="stat-icon"><Icon size={19} /></div>
       <span>{label}</span>
       <strong>{value}</strong>
       {sub && <small>{sub}</small>}
@@ -23,6 +22,7 @@ function Action({ icon: Icon, title, desc, onClick }) {
   return (
     <button className="action-card" onClick={onClick}>
       <span><Icon size={18} /></span>
+      <ChevronRight size={15} className="action-chevron" />
       <b>{title}</b>
       <small>{desc}</small>
     </button>
@@ -45,12 +45,12 @@ export default function Dashboard({ go }) {
   return (
     <>
       {wrongChain && (
-        <div className="alert warning"><AlertTriangle size={16} /> Your wallet is on chain {chainId}. RelayPay runs on Aevum Testnet ({CHAIN_ID}), switch networks to use the app.</div>
+        <div className="alert warning" role="status"><AlertTriangle size={20} /><div><b>Wrong network</b><p>Your wallet is on chain {chainId}. RelayPay runs on Aevum Testnet ({CHAIN_ID}), switch networks to use the app.</p></div></div>
       )}
       <div className="stats">
-        <Stat className="balance" label={`${TOKEN_SYMBOL} balance`} value={isConnected ? `${fmt(balanceQ.data ?? 0n)} ${TOKEN_SYMBOL}` : 'Not connected'} icon={Wallet} sub={address ? short(address) : 'Connect your wallet'} />
-        <Stat label="Upcoming schedules" value={upcoming.length} icon={CalendarDays} sub={upcoming[0] ? `Next due ${timeLeft(upcoming[0].dueTime, now)}` : 'Nothing scheduled'} />
-        <Stat label="Agent permission" value={agent?.isSet ? 'Active' : 'Not set'} icon={ShieldCheck} sub={agent?.isSet ? `Cap ${fmt(agent.totalCap)} ${TOKEN_SYMBOL}, spent ${fmt(agent.spent)}` : 'Set it from a schedule review'} />
+        <Stat className="balance" label={`${TOKEN_SYMBOL} balance`} value={isConnected ? `${fmt(balanceQ.data ?? 0n)} ${TOKEN_SYMBOL}` : 'Not connected'} sub={address ? short(address) : 'Connect your wallet'} />
+        <Stat label="Upcoming schedules" value={upcoming.length} sub={upcoming[0] ? `Next due ${timeLeft(upcoming[0].dueTime, now)}` : 'Nothing scheduled'} />
+        <Stat label="Agent permission" value={agent?.isSet ? 'Active' : 'Not set'} sub={agent?.isSet ? `Cap ${fmt(agent.totalCap)} ${TOKEN_SYMBOL}, spent ${fmt(agent.spent)}` : 'Set it from a schedule review'} />
       </div>
 
       <div className="two-col">

@@ -83,9 +83,9 @@ export default function Scheduled() {
               time. Over a cap it cannot pay at all. The agent can never change these
               limits, only you can, and revoking stops it at once.
             </p>
-            <div className="alert warning">
-              <AlertTriangle size={16} />
-              Revoking stops every pending schedule from executing. The schedules stay onchain, they just can no longer be paid by the agent.
+            <div className="alert warning" role="status">
+              <AlertTriangle size={20} />
+              <div><b>Before you revoke</b><p>Revoking stops every pending schedule from executing. The schedules stay onchain, they just can no longer be paid by the agent.</p></div>
             </div>
             <button className="btn btn-danger" onClick={revoke} disabled={busy === 'revoke'}>
               {busy === 'revoke' ? <Loader2 size={15} className="spin" /> : <ShieldOff size={15} />} Revoke agent permission
@@ -98,7 +98,7 @@ export default function Scheduled() {
             the permission with its caps and expiry, in the same flow.
           </p>
         )}
-        {error && <div className="alert error"><XCircle size={16} /> {error}</div>}
+        {error && <div className="alert error" role="alert"><XCircle size={20} /><div><b>Something went wrong</b><p>{error}</p></div></div>}
       </div>
 
       <div className="panel table-panel">

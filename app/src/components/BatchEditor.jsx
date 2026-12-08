@@ -57,8 +57,12 @@ export default function BatchEditor({ rows, setRows, showLabel = true }) {
         <button className="btn btn-outline btn-sm" onClick={add} disabled={rows.length >= MAX_BATCH}>
           <Plus size={15} /> Add recipient
         </button>
+        <span className="editor-counts">
+          {rows.length} recipient{rows.length === 1 ? '' : 's'}
+          {errors.size > 0 && <> · <span className="fix-count">{errors.size} need{errors.size === 1 ? 's' : ''} fixing</span></>}
+        </span>
         <span className="editor-total">
-          Total <strong>{fmt(total)} {TOKEN_SYMBOL}</strong> · {rows.length} recipient{rows.length === 1 ? '' : 's'}
+          Total <strong>{fmt(total)} {TOKEN_SYMBOL}</strong>
         </span>
       </div>
     </div>
