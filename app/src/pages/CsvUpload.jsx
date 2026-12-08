@@ -1,48 +1,16 @@
 import React, { useMemo, useState } from 'react';
 import { Upload, FileSpreadsheet, Download, AlertCircle, CheckCircle2 } from 'lucide-react';
-import { useDraft, newRow, validateBatch, isValidAddress, parseAmount, fmt } from '../lib.jsx';
+import { useDraft, validateBatch, parseCsvText, fmt } from '../lib.jsx';
 import { TOKEN_SYMBOL } from '../config.js';
 import { BatchActions } from './BulkPay.jsx';
 import StepIndicator from '../components/StepIndicator.jsx';
+import Accordion from '../components/Accordion.jsx';
 
 const SAMPLE = `address,amount,label
 0x1111111111111111111111111111111111111111,250,Design invoice
 0x2222222222222222222222222222222222222222,175,Development
 0x3333333333333333333333333333333333333333,100,Content work
 `;
-
-function parseCsv(text) {
-  const lines = text.split(/\r?\n/).filter((l) => l.trim().length > 0);
-  if (!lines.length) return { rows: [], issues: ['The file is empty.'] };
-  const header = lines[0].toLowerCase();
-  const hasHeader = header.includes('address') || header.includes('amount');
-  const dataLines = hasHeader ? lines.slice(1) : lines;
-  const rows = [];
-  const issues = [];
-  dataLines.forEach((line, i) => {
-    const cells = line.split(',').map((c) => c.trim().replace(/^"|"$/g, ''));
-    const [address = '', amount = '', label = ''] = cells;
-    const lineNo = (hasHeader ? i + 2 : i + 1);
-    if (!address && !amount) return;
-    if (!isValidAddress(address)) {
-      issues.push(`Line ${lineNo}: "${address || '(empty)'}" is not a valid address, row skipped.`);
-      return;
-    }
-    const amt = parseAmount(amount);
-    if (amt === null || amt <= 0n) {
-      issues.push(`Line ${lineNo}: amount "${amount || '(empty)'}" is not a number above 0, row skipped.`);
-      return;
-    }
-    rows.push(newRow(address, amount, label));
-  });
-  const seen = new Set();
-  for (const r of rows) {
-    const k = r.address.toLowerCase();
-    if (seen.has(k)) issues.push(`Duplicate address ${r.address} appears more than once. It is kept, check before signing.`);
-    seen.add(k);
-  }
-  return { rows, issues };
-}
 
 export default function CsvUpload({ startFlow }) {
   const { setRows, setSource } = useDraft();
@@ -54,7 +22,7 @@ export default function CsvUpload({ startFlow }) {
 
   const handleText = (name, text) => {
     setFileName(name);
-    setParsed(parseCsv(text));
+    setParsed(parseCsvText(text));
   };
 
   const onFile = (file) => {
@@ -122,9 +90,11 @@ export default function CsvUpload({ startFlow }) {
           </div>
           {parsed.issues.length > 0 && (
             <div className="issues-box">
-              {parsed.issues.map((msg, i) => (
-                <div className="row-error" key={i}><AlertCircle size={13} /> {msg}</div>
-              ))}
+              <Accordion title={`${parsed.issues.length} issue${parsed.issues.length === 1 ? '' : 's'} to check`} defaultOpen>
+                {parsed.issues.map((msg, i) => (
+                  <div className="row-error" key={i}><AlertCircle size={13} /> {msg}</div>
+                ))}
+              </Accordion>
             </div>
           )}
           {parsed.rows.length ? (

@@ -7,6 +7,7 @@ import { useAccount, usePublicClient, useReadContract, useWriteContract } from '
 import { fmt, parseAmount, short, isValidAddress, checksum, useNow, timeLeft, fmtDateTime } from '../lib.jsx';
 import { TOKEN_SYMBOL, RELAYPOOLS_ADDRESS, POOLS_DEPLOYED, addressUrl } from '../config.js';
 import { relaypools, tusd8, usePools, usePoolMembers, POOL_STATUS_LABEL } from '../hooks.js';
+import Accordion from '../components/Accordion.jsx';
 
 const CYCLE_OPTIONS = [
   [300, '5 minutes (demo)'],
@@ -146,7 +147,7 @@ function PoolCard({ pool, address, allowance, refreshAllowance, refetch }) {
         </div>
       )}
 
-      <div>
+      <Accordion title={`Members (${details.length})`} defaultOpen>
         {details.map((d) => {
           const isYou = address && d.address.toLowerCase() === address.toLowerCase();
           const isOrganiser = d.address.toLowerCase() === pool.creator.toLowerCase();
@@ -180,7 +181,7 @@ function PoolCard({ pool, address, allowance, refreshAllowance, refetch }) {
           </div>
           );
         })}
-      </div>
+      </Accordion>
 
       {isCommittee && details.length > 0 && (
         <p className="fine-print">

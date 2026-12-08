@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import {
   ArrowLeft, ArrowRight, CheckCircle2, XCircle, AlertTriangle, ShieldCheck,
   ExternalLink, Loader2, Copy, Check, Download,
@@ -212,20 +212,55 @@ export default function Review({ flow, rows, onBack, onDone }) {
     }
   }
 
-  const stepLabel = (key, label) => {
-    const st = stepState[key];
+  // Signing ritual (Part 2, pattern 2.4.3): the signatures become a vertical
+  // stage tracker. Stage labels map to states the code actually knows:
+  // a step waits for its signature, is submitted and confirming once the
+  // wallet returns a hash, and is confirmed when the receipt lands.
+  const trackerSteps = [
+    ...(needsApprove ? [{ key: 'approve', label: `Approve ${fmt(approveAmount)} ${TOKEN_SYMBOL} for the RelayPay contract` }] : []),
+    ...(needsAgentStep ? [{ key: 'agent', label: 'Set agent permission (setAgent)' }] : []),
+    {
+      key: 'final',
+      label: mode === 'pay' ? 'Pay the batch (batchPay)' : mode === 'schedule' ? 'Create the schedule (createBatchSchedule)' : 'Create the drop and lock the escrow (createDrop)',
+    },
+  ];
+
+  const trackerRow = (s) => {
+    const st = stepState[s.key];
+    const stage = st === 'done' ? 'Confirmed'
+      : st === 'error' ? 'Failed'
+      : st === 'confirming' ? 'Confirming onchain'
+      : 'Awaiting signature';
+    const sub = st === 'signing' ? 'Confirm in your wallet'
+      : st === 'confirming' ? 'Submitted, waiting for the receipt'
+      : '';
+    const current = st === 'signing' || st === 'confirming';
     return (
-      <div className="step-row">
-        {st === 'done' ? <CheckCircle2 size={17} className="ok" />
-          : st === 'error' ? <XCircle size={17} className="bad" />
-          : st ? <Loader2 size={17} className="spin" />
-          : <span className="step-dot" />}
-        <span>{label}</span>
-        {st === 'signing' && <small>Confirm in your wallet</small>}
-        {st === 'confirming' && <small>Waiting for confirmation</small>}
+      <div className={`tracker-step${st === 'done' ? ' done' : ''}${current ? ' current' : ''}${st === 'error' ? ' error' : ''}`} key={s.key}>
+        <span className="tracker-node">
+          {st === 'done' ? <CheckCircle2 size={17} />
+            : st === 'error' ? <XCircle size={17} />
+            : current ? <Loader2 size={15} className="spin" />
+            : <span className="tracker-dot" />}
+        </span>
+        <div className="tracker-body">
+          <b>{s.label}</b>
+          <span className="tracker-stage">{stage}{sub && <> · {sub}</>}</span>
+        </div>
       </div>
     );
   };
+
+  // In-flight button (pattern 2.4.4): the button keeps its geometry, the
+  // label names the real stage, and the spinner appears only after a short
+  // delay so fast actions never flash one.
+  const [spinVisible, setSpinVisible] = useState(false);
+  useEffect(() => {
+    if (!running) { setSpinVisible(false); return undefined; }
+    const t = setTimeout(() => setSpinVisible(true), 250);
+    return () => clearTimeout(t);
+  }, [running]);
+  const inflightLabel = Object.values(stepState).includes('confirming') ? 'Sending...' : 'Signing...';
 
   const title = mode === 'pay' ? 'Review batch payment' : mode === 'schedule' ? 'Review schedule' : 'Review drop';
 
@@ -300,10 +335,8 @@ export default function Review({ flow, rows, onBack, onDone }) {
       )}
 
       <h4 className="checks-title">Signatures needed</h4>
-      <div className="steps-list">
-        {needsApprove && stepLabel('approve', `Approve ${fmt(approveAmount)} ${TOKEN_SYMBOL} for the RelayPay contract`)}
-        {needsAgentStep && stepLabel('agent', 'Set agent permission (setAgent)')}
-        {stepLabel('final', mode === 'pay' ? 'Pay the batch (batchPay)' : mode === 'schedule' ? 'Create the schedule (createBatchSchedule)' : 'Create the drop and lock the escrow (createDrop)')}
+      <div className="tracker">
+        {trackerSteps.map(trackerRow)}
       </div>
 
       {errorMsg && <div className="alert error" role="alert"><XCircle size={20} /><div><b>Something went wrong</b><p>{errorMsg}</p></div></div>}
@@ -313,7 +346,7 @@ export default function Review({ flow, rows, onBack, onDone }) {
         </button>
       ) : (
         <button className="btn btn-primary full" onClick={execute} disabled={blocking || running || !address}>
-          {running ? <><Loader2 size={16} className="spin" /> Working</> : mode === 'pay'
+          {running ? <>{spinVisible && <Loader2 size={16} className="spin" />} {inflightLabel}</> : mode === 'pay'
             ? <>Sign and pay {fmt(total)} {TOKEN_SYMBOL} to {recipients.length} {recipients.length === 1 ? 'person' : 'people'} <ArrowRight size={16} /></>
             : mode === 'schedule'
               ? <>Sign and schedule {fmt(total)} {TOKEN_SYMBOL} to {recipients.length} {recipients.length === 1 ? 'person' : 'people'} <ArrowRight size={16} /></>
@@ -362,7 +395,13 @@ export function Success({ result, go }) {
         { label: 'Review', state: 'done' },
         { label: 'Sign', state: 'done' },
       ]} />
-      <CheckCircle2 size={44} className="ok" />
+      {/* One drawn check, then stillness (Part 2, pattern 2.4.5). The final
+          state is the base style, so reduced-motion users see the finished
+          check immediately. */}
+      <svg className="drawn-check" width="54" height="54" viewBox="0 0 52 52" aria-hidden="true">
+        <circle cx="26" cy="26" r="24" />
+        <path d="M16 27 L23 34 L37 19" />
+      </svg>
       <h3>
         {result.mode === 'pay' ? 'Batch paid' : result.mode === 'schedule' ? 'Batch scheduled' : 'Drop created'}
       </h3>

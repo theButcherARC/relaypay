@@ -84,6 +84,7 @@ export default function Dashboard({ go }) {
 
       <div className="panel table-panel">
         <div className="panel-head"><div><h3>Recent activity</h3><p>Straight from contract events on Aevum Testnet.</p></div></div>
+        <div key={!isConnected ? 'off' : activityLoading ? 'loading' : events.length ? 'list' : 'empty'} className="fade-swap">
         {!isConnected ? (
           <div className="empty-state compact"><Send /><b>Connect your wallet</b><span>Your payments, schedules and drops will show here.</span></div>
         ) : activityLoading ? (
@@ -100,6 +101,7 @@ export default function Dashboard({ go }) {
         )) : (
           <div className="empty-state compact"><Send /><b>No activity yet</b><span>Your first batch payment will appear here.</span></div>
         )}
+        </div>
       </div>
     </>
   );

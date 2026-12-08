@@ -1,15 +1,23 @@
-import React, { useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import {
   Gift, ArrowRight, Copy, Check, RotateCcw, Loader2, XCircle, ExternalLink, Lock,
+  Upload, FileSpreadsheet, Download, AlertCircle, CheckCircle2,
 } from 'lucide-react';
 import { useAccount, usePublicClient, useWriteContract } from 'wagmi';
 import BatchEditor from '../components/BatchEditor.jsx';
 import StepIndicator from '../components/StepIndicator.jsx';
-import { useDraft, validateBatch, fmt, useNow, timeLeft, fmtDateTime } from '../lib.jsx';
+import Accordion from '../components/Accordion.jsx';
+import { useDraft, validateBatch, parseCsvText, fmt, useNow, timeLeft, fmtDateTime } from '../lib.jsx';
 import { TOKEN_SYMBOL, RELAYPAY_ADDRESS, addressUrl } from '../config.js';
 import { relaypay, useDrops } from '../hooks.js';
 
 export const claimLinkFor = (id) => `${window.location.origin}${window.location.pathname}#claim/${id}`;
+
+const DROP_SAMPLE = `address,amount,label
+0x1111111111111111111111111111111111111111,250,Design invoice
+0x2222222222222222222222222222222222222222,175,Development
+0x3333333333333333333333333333333333333333,100,Content work
+`;
 
 export default function RelayDrops({ startFlow }) {
   const { address, isConnected } = useAccount();
@@ -18,6 +26,38 @@ export default function RelayDrops({ startFlow }) {
   const [deadlineStr, setDeadlineStr] = useState('');
   const deadline = deadlineStr ? Math.floor(new Date(deadlineStr).getTime() / 1000) : 0;
   const deadlineValid = deadline > Math.floor(Date.now() / 1000);
+
+  // Recipient list source: manual editor (default) or a CSV upload, parsed
+  // with the same shared rules as the CSV Upload page.
+  const [dropMode, setDropMode] = useState('manual');
+  const [csvName, setCsvName] = useState('');
+  const [csvParsed, setCsvParsed] = useState(null);
+  const [csvDrag, setCsvDrag] = useState(false);
+  const csvValidation = useMemo(() => (csvParsed ? validateBatch(csvParsed.rows) : null), [csvParsed]);
+
+  const onCsvFile = (file) => {
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => { setCsvName(file.name); setCsvParsed(parseCsvText(String(reader.result || ''))); };
+    reader.readAsText(file);
+  };
+
+  const downloadSample = () => {
+    const blob = new Blob([DROP_SAMPLE], { type: 'text/csv' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'relaypay-template.csv';
+    a.click();
+    URL.revokeObjectURL(url);
+  };
+
+  const loadCsvRows = () => {
+    if (!csvParsed?.rows.length) return;
+    setRows(csvParsed.rows);
+    setSource('csv');
+    setDropMode('manual');
+  };
 
   const { drops, refetch } = useDrops(address);
   const now = useNow();
@@ -68,7 +108,62 @@ export default function RelayDrops({ startFlow }) {
           </div>
           <span className="status-pill"><Gift size={14} /> Escrow</span>
         </div>
-        <BatchEditor rows={rows} setRows={(r) => { setRows(r); setSource('manual'); }} />
+        <div className="seg-toggle" role="tablist" aria-label="How to build the recipient list">
+          <button type="button" role="tab" aria-selected={dropMode === 'manual'} className={dropMode === 'manual' ? 'active' : ''} onClick={() => setDropMode('manual')}>Add manually</button>
+          <button type="button" role="tab" aria-selected={dropMode === 'csv'} className={dropMode === 'csv' ? 'active' : ''} onClick={() => setDropMode('csv')}>Upload CSV</button>
+        </div>
+        <div key={dropMode} className="fade-swap">
+          {dropMode === 'manual' ? (
+            <BatchEditor rows={rows} setRows={(r) => { setRows(r); setSource('manual'); }} />
+          ) : (
+            <div>
+              <div className="csv-template-row">
+                <button className="btn btn-outline btn-sm" onClick={downloadSample}><Download size={15} /> Download template (.csv)</button>
+                <span>Columns: <code>address, amount, label</code>. The first two are required, label is optional.</span>
+              </div>
+              <label
+                className={`upload-zone ${csvDrag ? 'drag' : ''}`}
+                onDragOver={(e) => { e.preventDefault(); setCsvDrag(true); }}
+                onDragLeave={() => setCsvDrag(false)}
+                onDrop={(e) => { e.preventDefault(); setCsvDrag(false); onCsvFile(e.dataTransfer.files?.[0]); }}
+              >
+                <Upload size={25} />
+                <b>{csvDrag ? 'Drop to add' : 'Drop a CSV file here or browse'}</b>
+                <span>Your file is parsed in the browser, nothing is uploaded anywhere. Bad rows are flagged with reasons, never silently dropped.</span>
+                <input type="file" accept=".csv,text/csv" onChange={(e) => onCsvFile(e.target.files?.[0])} />
+              </label>
+              {csvName && <div className="file-chip"><FileSpreadsheet size={16} /> {csvName} <span>Parsed</span></div>}
+              {csvParsed && (
+                <>
+                  <div className="summary-chips">
+                    <span className="status-pill success"><CheckCircle2 size={13} /> {csvParsed.rows.length} valid rows</span>
+                    {csvParsed.issues.length > 0 && <span className="status-pill warn"><AlertCircle size={13} /> {csvParsed.issues.length} issue{csvParsed.issues.length === 1 ? '' : 's'} to check</span>}
+                    {csvParsed.rows.length > 0 && <span className="status-pill">Total {fmt(csvValidation.total)} {TOKEN_SYMBOL}</span>}
+                  </div>
+                  {csvParsed.issues.length > 0 && (
+                    <div className="issues-box">
+                      <Accordion title={`${csvParsed.issues.length} issue${csvParsed.issues.length === 1 ? '' : 's'} to check`} defaultOpen>
+                        {csvParsed.issues.map((msg, i) => (
+                          <div className="row-error" key={i}><AlertCircle size={13} /> {msg}</div>
+                        ))}
+                      </Accordion>
+                    </div>
+                  )}
+                  {csvParsed.rows.length > 0 ? (
+                    <div className="batch-actions">
+                      <button className="btn btn-primary" onClick={loadCsvRows}>
+                        Use these rows for the drop <ArrowRight size={15} />
+                      </button>
+                      <span className="fine-print">The rows load into the recipient list above, where you can still edit them before creating the drop.</span>
+                    </div>
+                  ) : (
+                    <div className="alert warning" role="status"><AlertCircle size={20} /><div><b>No valid rows found</b><p>Check the file format against the template CSV above.</p></div></div>
+                  )}
+                </>
+              )}
+            </div>
+          )}
+        </div>
         <div className="batch-actions">
           <label className="field-label inline">Claim deadline
             <input type="datetime-local" value={deadlineStr} onChange={(e) => setDeadlineStr(e.target.value)} />
