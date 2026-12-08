@@ -3,7 +3,7 @@ import {
   LayoutDashboard, Users, Upload, Sparkles, CalendarDays, Gift, PiggyBank,
   ArrowRight, ExternalLink, ShieldCheck, Wallet, LogOut, FileCode2,
   CheckCircle2, FileSpreadsheet, AlertTriangle, Lock, Link2,
-  ChevronLeft, ChevronRight,
+  MoreHorizontal, X,
 } from 'lucide-react';
 import { useAccount, useConnect, useDisconnect, useChainId, useSwitchChain } from 'wagmi';
 import { injected } from 'wagmi/connectors';
@@ -584,53 +584,193 @@ function ViewSwap({ viewKey, children }) {
   );
 }
 
+// Sections that live only in the wheel (also reachable from the
+// Dashboard quick actions). The bar itself carries the main six.
+const WHEEL_ONLY = ['csv', 'paylink'];
+
+// Locker-dial tick: a tiny WebAudio click, created lazily on the first
+// user gesture. Sound is a bonus, never a blocker.
+let tickCtx = null;
+function playTick() {
+  try {
+    if (!tickCtx) tickCtx = new (window.AudioContext || window.webkitAudioContext)();
+    if (tickCtx.state === 'suspended') tickCtx.resume();
+    const t = tickCtx.currentTime;
+    const osc = tickCtx.createOscillator();
+    const gain = tickCtx.createGain();
+    osc.type = 'square';
+    osc.frequency.value = 1900;
+    gain.gain.setValueAtTime(0.0001, t);
+    gain.gain.exponentialRampToValueAtTime(0.05, t + 0.004);
+    gain.gain.exponentialRampToValueAtTime(0.0001, t + 0.045);
+    osc.connect(gain);
+    gain.connect(tickCtx.destination);
+    osc.start(t);
+    osc.stop(t + 0.05);
+  } catch { /* audio unavailable, the wheel still works */ }
+}
+
+// GTA-style radial wheel (Haroon's design, 2026-12-08): every section
+// sits on a ring around a hub. Spin the dial by drag, mouse wheel or
+// arrow keys; each step ticks like a locker dial and the segment at
+// the top is the selection. Click a segment (or the hub, or Enter)
+// to open it.
+function WheelMenu({ view, go, onClose }) {
+  const items = NAV_ITEMS;
+  const step = 360 / items.length;
+  const startIdx = Math.max(0, items.findIndex((i) => i.key === view));
+  const [active, setActive] = useState(startIdx);
+  const [rotation, setRotation] = useState(-startIdx * step);
+  const [dragging, setDragging] = useState(false);
+  const overlayRef = useRef(null);
+  const dragRef = useRef(null);
+  const wheelAccRef = useRef(0);
+  const activeRef = useRef(active);
+  activeRef.current = active;
+
+  const select = (idx, fromDragRotation) => {
+    const n = items.length;
+    const norm = ((idx % n) + n) % n;
+    if (norm !== activeRef.current) playTick();
+    setActive(norm);
+    if (fromDragRotation == null) setRotation(-norm * step + 360 * Math.round((rotation + norm * step) / 360));
+  };
+  const spin = (dir) => {
+    const next = activeRef.current + dir;
+    playTick();
+    const n = items.length;
+    setActive(((next % n) + n) % n);
+    setRotation((r) => r - dir * step);
+  };
+  const open = (key) => { go(key); onClose(); };
+
+  useEffect(() => {
+    const prev = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    const onKey = (e) => {
+      if (e.key === 'Escape') onClose();
+      else if (e.key === 'ArrowRight' || e.key === 'ArrowDown') { e.preventDefault(); spin(1); }
+      else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') { e.preventDefault(); spin(-1); }
+      else if (e.key === 'Enter') open(items[activeRef.current].key);
+    };
+    window.addEventListener('keydown', onKey);
+    return () => {
+      document.body.style.overflow = prev;
+      window.removeEventListener('keydown', onKey);
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  useEffect(() => {
+    const el = overlayRef.current;
+    if (!el) return undefined;
+    const onWheel = (e) => {
+      e.preventDefault();
+      wheelAccRef.current += e.deltaY;
+      while (wheelAccRef.current >= 50) { wheelAccRef.current -= 50; spin(1); }
+      while (wheelAccRef.current <= -50) { wheelAccRef.current += 50; spin(-1); }
+    };
+    el.addEventListener('wheel', onWheel, { passive: false });
+    return () => el.removeEventListener('wheel', onWheel);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  const angleOf = (e, el) => {
+    const r = el.getBoundingClientRect();
+    return Math.atan2(e.clientY - (r.top + r.height / 2), e.clientX - (r.left + r.width / 2)) * 180 / Math.PI;
+  };
+  const onPointerDown = (e) => {
+    if (e.target.closest('.wheel-seg') || e.target.closest('.wheel-hub') || e.target.closest('.wheel-close')) return;
+    dragRef.current = { angle: angleOf(e, e.currentTarget), rotation };
+    setDragging(true);
+    e.currentTarget.setPointerCapture(e.pointerId);
+  };
+  const onPointerMove = (e) => {
+    const d = dragRef.current;
+    if (!d) return;
+    let delta = angleOf(e, e.currentTarget) - d.angle;
+    if (delta > 180) delta -= 360;
+    if (delta < -180) delta += 360;
+    const rot = d.rotation + delta;
+    setRotation(rot);
+    const idx = Math.round(-rot / step);
+    const n = items.length;
+    const norm = ((idx % n) + n) % n;
+    if (norm !== activeRef.current) { playTick(); setActive(norm); }
+  };
+  const onPointerUp = () => {
+    if (!dragRef.current) return;
+    dragRef.current = null;
+    setDragging(false);
+    setRotation(-activeRef.current * step + 360 * Math.round((rotation + activeRef.current * step) / 360));
+  };
+
+  const ActiveIcon = items[active].icon;
+  return (
+    <div className="wheel-overlay" ref={overlayRef} onClick={(e) => { if (e.target === e.currentTarget) onClose(); }}>
+      <div
+        className={`wheel${dragging ? ' dragging' : ''}`}
+        onPointerDown={onPointerDown}
+        onPointerMove={onPointerMove}
+        onPointerUp={onPointerUp}
+        role="menu"
+        aria-label="All sections"
+      >
+        <div className="wheel-dial" aria-hidden="true" />
+        <div className="wheel-ticks" style={{ transform: `rotate(${rotation}deg)` }} aria-hidden="true" />
+        <span className="wheel-notch" aria-hidden="true" />
+        {items.map((item, i) => {
+          const a = i * step + rotation;
+          const Icon = item.icon;
+          return (
+            <button
+              key={item.key}
+              type="button"
+              className={`wheel-seg${i === active ? ' active' : ''}${item.key === view ? ' current' : ''}`}
+              style={{ transform: `rotate(${a}deg) translateY(calc(var(--wheel-r) * -1)) rotate(${-a}deg)` }}
+              onClick={() => { if (i === active) open(item.key); else select(i); }}
+              aria-label={item.label}
+            >
+              <Icon size={21} />
+            </button>
+          );
+        })}
+        <button type="button" className="wheel-hub" onClick={() => open(items[active].key)}>
+          <ActiveIcon size={22} />
+          <span className="wheel-hub-label">{items[active].label}</span>
+          <span className="wheel-hub-hint">Tap to open</span>
+        </button>
+        <button type="button" className="wheel-close" onClick={onClose} aria-label="Close">
+          <X size={15} />
+        </button>
+      </div>
+      <p className="wheel-tip">Spin the dial, or click a section</p>
+    </div>
+  );
+}
+
 // Ledra top bar: brand left, a centred pill nav on a light grey track
 // (the active item rides a white pill that glides, the Part 2 sliding
-// indicator adapted), utilities right. No sidebar anywhere.
+// indicator adapted), utilities right. No sidebar anywhere. The bar
+// carries the main sections; a round More button at its end opens the
+// radial wheel with every section (Haroon's design, 2026-12-08).
 function TopBar({ view, go, onHome }) {
   const itemRefs = useRef({});
-  const navRef = useRef(null);
   const [pill, setPill] = useState({ left: 0, width: 0, opacity: 0 });
-  const [arrows, setArrows] = useState({ left: false, right: false });
+  const [wheelOpen, setWheelOpen] = useState(false);
+  const barItems = NAV_ITEMS.filter((i) => !WHEEL_ONLY.includes(i.key));
 
   const measure = () => {
     const el = itemRefs.current[view];
     if (el) setPill({ left: el.offsetLeft, width: el.offsetWidth, opacity: 1 });
     else setPill((p) => ({ ...p, opacity: 0 }));
   };
-  const measureArrows = () => {
-    const nav = navRef.current;
-    if (!nav) return;
-    const max = nav.scrollWidth - nav.clientWidth;
-    setArrows({
-      left: nav.scrollLeft > 4,
-      right: max > 4 && nav.scrollLeft < max - 4,
-    });
-  };
   useLayoutEffect(measure, [view]);
-  useLayoutEffect(measureArrows, [view]);
   useEffect(() => {
-    const onResize = () => { measure(); measureArrows(); };
-    window.addEventListener('resize', onResize);
-    return () => window.removeEventListener('resize', onResize);
+    window.addEventListener('resize', measure);
+    return () => window.removeEventListener('resize', measure);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [view]);
-
-  const scrollNav = (dir) => {
-    const nav = navRef.current;
-    if (nav) nav.scrollBy({ left: dir * 220, behavior: 'smooth' });
-  };
-  const goNav = (key) => {
-    go(key);
-    const nav = navRef.current;
-    const el = itemRefs.current[key];
-    if (nav && el) {
-      const target = el.offsetLeft - 12;
-      if (target < nav.scrollLeft || el.offsetLeft + el.offsetWidth > nav.scrollLeft + nav.clientWidth) {
-        nav.scrollTo({ left: Math.max(0, target), behavior: 'smooth' });
-      }
-    }
-  };
 
   return (
     <header className="app-topbar">
@@ -638,19 +778,19 @@ function TopBar({ view, go, onHome }) {
         <Brand />
       </button>
       <div className="pill-nav-wrap">
-      <nav className="pill-nav" aria-label="Sections" ref={navRef} onScroll={measureArrows}>
+      <nav className="pill-nav" aria-label="Sections">
         <div className="pill-nav-inner">
           <span
             className="pill-nav-pill"
             style={{ transform: `translateX(${pill.left}px)`, width: pill.width, opacity: pill.opacity }}
             aria-hidden="true"
           />
-          {NAV_ITEMS.map(({ key, label, icon: Icon }) => (
+          {barItems.map(({ key, label, icon: Icon }) => (
             <button
               key={key}
               ref={(el) => { itemRefs.current[key] = el; }}
               className={`pill-nav-item${view === key ? ' active' : ''}`}
-              onClick={() => goNav(key)}
+              onClick={() => go(key)}
               aria-current={view === key ? 'page' : undefined}
             >
               <Icon size={15} /> {label}
@@ -658,17 +798,17 @@ function TopBar({ view, go, onHome }) {
           ))}
         </div>
       </nav>
-      {arrows.left && (
-        <button className="pill-nav-arrow left" onClick={() => scrollNav(-1)} aria-label="Scroll sections left" type="button">
-          <ChevronLeft size={15} />
-        </button>
-      )}
-      {arrows.right && (
-        <button className="pill-nav-arrow right" onClick={() => scrollNav(1)} aria-label="Scroll sections right" type="button">
-          <ChevronRight size={15} />
-        </button>
-      )}
+      <button
+        type="button"
+        className={`pill-nav-more${WHEEL_ONLY.includes(view) ? ' has-active' : ''}`}
+        onClick={() => setWheelOpen(true)}
+        aria-label="More sections"
+        title="All sections"
+      >
+        <MoreHorizontal size={17} />
+      </button>
       </div>
+      {wheelOpen && <WheelMenu view={view} go={go} onClose={() => setWheelOpen(false)} />}
       <div className="topbar-utils">
         <span className="network-pill"><span className="live-dot small" /> Aevum Testnet</span>
         <a className="topbar-contract mono" href={addressUrl(RELAYPAY_ADDRESS)} target="_blank" rel="noreferrer">
