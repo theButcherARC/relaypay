@@ -1,0 +1,36 @@
+{
+  "claim": "148 of 148 Foundry tests passing across both contracts, including edge-case and fuzz suites. No contract code was changed to make tests pass; a test that exposes a bug is reported, not hidden.",
+  "total": 148,
+  "passing": 148,
+  "failing": 0,
+  "suites": [
+    {
+      "file": "../contracts/test/RelayPay.t.sol",
+      "tests": 27,
+      "covers": "core batch, schedule, agent caps, drops"
+    },
+    {
+      "file": "../contracts/test/RelayPayEdge.t.sol",
+      "tests": 59,
+      "covers": "cap reverts, expiry, revoke, batch limits, drop claim/reclaim edges, fuzz"
+    },
+    {
+      "file": "../contracts/test/RelayPools.t.sol",
+      "tests": 13,
+      "covers": "committee cycle, defaulter cover, goal refunds"
+    },
+    {
+      "file": "../contracts/test/RelayPoolsEdge.t.sol",
+      "tests": 49,
+      "covers": "pool validation, consent, wrong-mode reverts, refund exactness, fuzz"
+    }
+  ],
+  "split": {
+    "payments": 86,
+    "pools": 62
+  },
+  "how_to_verify": [
+    "cd contracts && forge test",
+    "Expected: 148 tests passed, 0 failed, 0 skipped."
+  ]
+}

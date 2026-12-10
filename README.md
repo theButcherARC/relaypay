@@ -9,6 +9,7 @@
 **Full 6:27 walkthrough with chapters:** https://youtu.be/pB9vvxWRKaQ
 **BUIDL:** https://dorahacks.io/build/53682
 **Judging notes with full proof list:** [JUDGING.md](JUDGING.md)
+**Machine-readable evidence (one JSON per claim):** [evidence/](evidence/)
 
 **Hard numbers:** 2 contracts deployed and explorer-verified on Aevum
 Testnet (chain 44005), 148 of 148 Foundry tests passing, 8 app sections,
@@ -30,6 +31,14 @@ onchain caps the agent cannot change.
 | Batch paid, 3 recipients, one signature | [0xac30a939...](https://explorer-test.qday.info/tx/0xac30a939fbe2b6fe4ab3c9667edf952cdb33ad1d2b5178125fdffaaa4824fa47) |
 | Scheduled batch executed by agent inside caps, no second signature | [0xf29bb22f...](https://explorer-test.qday.info/tx/0xf29bb22f5c777e571b271b058c8d9a20fd69162b055adca84d4ce62fd64ad847) |
 | Drop created in escrow with claim link | [0x6311d582...](https://explorer-test.qday.info/tx/0x6311d5829fa96f5e24143e867f394aca9abef49ef7d393674e5f198fe38d66f2) |
+
+## Screenshots
+
+| Dashboard | Section wheel |
+| --- | --- |
+| ![Dashboard](docs/screenshots/dash-top.png) | ![Section wheel](docs/screenshots/wheel-open.png) |
+| Bulk Pay | RelayDrops |
+| ![Bulk Pay](docs/screenshots/bulkpay.png) | ![RelayDrops](docs/screenshots/drops.png) |
 
 ## Problem
 
@@ -103,6 +112,7 @@ contracts/   Solidity + Foundry, EVM Shanghai
                       markMissed, closeGoalPool, withdrawRefund
   test/               148 Foundry tests, dependency-free (forge test)
 runner/      Node + viem poller that executes due schedules (see its README)
+evidence/    machine-readable proof, one JSON per claim (txs + verify steps)
 app/         React + Vite frontend, wagmi + viem (design per brand kit v1.0)
 ```
 

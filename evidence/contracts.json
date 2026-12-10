@@ -1,0 +1,59 @@
+{
+  "chain": "Aevum Testnet",
+  "chain_id": 44005,
+  "rpc": "https://rpc-test.qday.info",
+  "explorer": "https://explorer-test.qday.info",
+  "token": {
+    "symbol": "tUSD8",
+    "address": "0x456569838f1d43009A91ebA4263147Afd7233483",
+    "decimals": 6
+  },
+  "claim": "Two contracts deployed on Aevum Testnet and verified on the explorer (source published 5 Dec 2026). Both report token() = tUSD8.",
+  "contracts": [
+    {
+      "name": "RelayPay",
+      "address": "0x2E98ceB86D7601FD417D2937D1DcB543C12B7196",
+      "explorer_url": "https://explorer-test.qday.info/address/0x2E98ceB86D7601FD417D2937D1DcB543C12B7196",
+      "deployed": "2026-11-20",
+      "deploy_tx": "0xb72fb4bb183b9dd4642685f9b94099a123656e09ed7f0184f13dc4057dba6e3c",
+      "deploy_explorer_url": "https://explorer-test.qday.info/tx/0xb72fb4bb183b9dd4642685f9b94099a123656e09ed7f0184f13dc4057dba6e3c",
+      "source": "../contracts/src/RelayPay.sol",
+      "functions": [
+        "batchPay",
+        "setAgent",
+        "revokeAgent",
+        "createBatchSchedule",
+        "executeBatchSchedule",
+        "cancelSchedule",
+        "createDrop",
+        "claim",
+        "reclaimUnclaimed"
+      ]
+    },
+    {
+      "name": "RelayPools",
+      "address": "0x01cF8C908eBC6b908E22bCb941eC008BE6D85B7e",
+      "explorer_url": "https://explorer-test.qday.info/address/0x01cF8C908eBC6b908E22bCb941eC008BE6D85B7e",
+      "deployed": "2026-12-05",
+      "deploy_tx": "0x5db1bffed3f4e9990d3ebe7c43d115cac89087b9b9c6f9ba35a7112b5d41b384",
+      "deploy_explorer_url": "https://explorer-test.qday.info/tx/0x5db1bffed3f4e9990d3ebe7c43d115cac89087b9b9c6f9ba35a7112b5d41b384",
+      "source": "../contracts/src/RelayPools.sol",
+      "functions": [
+        "createCommitteePool",
+        "createGoalPool",
+        "joinPool",
+        "contribute",
+        "markMissed",
+        "closeGoalPool",
+        "withdrawRefund"
+      ]
+    }
+  ],
+  "expected_onchain_result": "token() on both contracts returns the tUSD8 address; both addresses hold contract code; explorer shows verified source.",
+  "how_to_verify": [
+    "cast call 0x2E98ceB86D7601FD417D2937D1DcB543C12B7196 \"token()(address)\" --rpc-url https://rpc-test.qday.info",
+    "cast call 0x01cF8C908eBC6b908E22bCb941eC008BE6D85B7e \"token()(address)\" --rpc-url https://rpc-test.qday.info",
+    "cast code 0x2E98ceB86D7601FD417D2937D1DcB543C12B7196 --rpc-url https://rpc-test.qday.info (non-empty bytecode)",
+    "Open each explorer address link and check the verified source tab."
+  ]
+}

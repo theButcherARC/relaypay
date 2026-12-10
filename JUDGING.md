@@ -1,5 +1,13 @@
 # RelayPay, judging evidence map
 
+**Measured numbers:** 148/148 Foundry tests passing. 2 contracts deployed
+and explorer-verified on Aevum Testnet (chain 44005). 8 app sections,
+every payment flow behind a Review screen. Agent payments bounded by
+onchain caps (per-batch, total, expiry) the agent cannot change. A full
+committee pool cycle settled onchain, and a missed-goal pool refunded
+every contributor in full. Machine-readable evidence per claim:
+[evidence/](evidence/).
+
 Every claim below links to something a judge can open and check. Anything
 not yet proven is marked PENDING instead of being dressed up.
 
@@ -69,6 +77,8 @@ payer settles straight to your wallet in one signature).
 
 - README with architecture, network table and status log: ./README.md
 - Contract deploy notes, including the Remix route: ./contracts/DEPLOY.md
+- Machine-readable evidence, one JSON per claim (tx hashes, explorer
+  URLs, expected onchain result, how to verify): ./evidence/
 - This evidence map.
 
 ## Technical execution and Aevum integration
@@ -130,6 +140,58 @@ RelayPools covers it.
   recipient onchain. The goal pool exercised the missed-goal path: the
   deadline passed at 0.02 of 0.03 collected, the creator closed it, and
   both contributors withdrew their full refunds from the contract.
+
+## Verify it yourself
+
+Every command below was run against the live RPC before being written
+here. Amounts are tUSD8 base units (6 decimals), so 20000 = 0.02 tUSD8.
+
+```bash
+RPC=https://rpc-test.qday.info
+RP=0x2E98ceB86D7601FD417D2937D1DcB543C12B7196
+POOL=0x01cF8C908eBC6b908E22bCb941eC008BE6D85B7e
+OWNER=0xa04C24A33Dd54cE8142319FEccDd9602C5D1AAaE
+
+# Chain and contracts are live; both report token() = tUSD8
+cast chain-id --rpc-url $RPC
+# 44005
+cast call $RP "token()(address)" --rpc-url $RPC
+cast call $POOL "token()(address)" --rpc-url $RPC
+# both: 0x456569838f1d43009A91ebA4263147Afd7233483
+cast code $RP --rpc-url $RPC   # non-empty bytecode
+
+# Schedule #1 from the demo: status 1 = Executed, total 40000, 2 x 20000 paid
+cast call $RP "getSchedule(uint256)(address,uint256,uint256,uint8,address[],uint256[])" 1 --rpc-url $RPC
+# Agent caps live in the contract: agent, perBatchCap, totalCap, spent, validUntil
+cast call $RP "agentInfo(address)(address,uint256,uint256,uint256,uint256)" $OWNER --rpc-url $RPC
+
+# Drop #0: giver, total 10000, claimedTotal, claimDeadline, closed, recipients
+cast call $RP "getDrop(uint256)(address,uint256,uint256,uint256,bool,address[])" 0 --rpc-url $RPC
+cast call $RP "allocationOf(uint256,address)(uint256)" 0 0xc8233b063b90AF45Ad0a6599206c0e9aef4958FB --rpc-url $RPC
+# 10000
+
+# Pools: committee pool 0 settled cycle 0 (currentCycle reads 1, 3 of 3 joined)
+cast call $POOL "poolCount()(uint256)" --rpc-url $RPC
+cast call $POOL "membersOf(uint256)(address[])" 0 --rpc-url $RPC
+cast call $POOL "getPool(uint256)((address,uint8,uint8,uint256,uint256,uint256,bool,bool,uint256,uint256,uint256,uint256,uint256,uint256,uint256,uint256,uint256))" 0 --rpc-url $RPC
+# Goal pool 1: mode 1, status 3 (Closed after missed goal, refunds paid)
+cast call $POOL "getPool(uint256)((address,uint8,uint8,uint256,uint256,uint256,bool,bool,uint256,uint256,uint256,uint256,uint256,uint256,uint256,uint256,uint256))" 1 --rpc-url $RPC
+
+# Demo batch and agent execution receipts
+cast receipt 0xac30a939fbe2b6fe4ab3c9667edf952cdb33ad1d2b5178125fdffaaa4824fa47 status --rpc-url $RPC
+cast receipt 0xf29bb22f5c777e571b271b058c8d9a20fd69162b055adca84d4ce62fd64ad847 status --rpc-url $RPC
+# both: true
+
+# Tests
+cd contracts && forge test
+# 148 tests passed, 0 failed
+```
+
+Status enums: Schedule 0 Pending, 1 Executed, 2 Cancelled, 3 Failed.
+Pool mode 0 Committee, 1 Goal. Pool status 0 Forming, 1 Active,
+2 Completed, 3 Closed. Verified source for both contracts is on the
+explorer at their addresses above; the same source is in
+`contracts/src/`. Per-claim JSON with every tx hash: [evidence/](evidence/).
 
 ## Honest limits
 

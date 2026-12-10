@@ -1,0 +1,38 @@
+{
+  "chain": "Aevum Testnet",
+  "chain_id": 44005,
+  "rpc": "https://rpc-test.qday.info",
+  "explorer": "https://explorer-test.qday.info",
+  "token": {
+    "symbol": "tUSD8",
+    "address": "0x456569838f1d43009A91ebA4263147Afd7233483",
+    "decimals": 6
+  },
+  "claim": "One wallet pays many recipients in a single signature (batchPay, 1 to 50 recipients).",
+  "contract": {
+    "name": "RelayPay",
+    "address": "0x2E98ceB86D7601FD417D2937D1DcB543C12B7196",
+    "explorer_url": "https://explorer-test.qday.info/address/0x2E98ceB86D7601FD417D2937D1DcB543C12B7196"
+  },
+  "transactions": [
+    {
+      "label": "First real batch payment, paid through the live app",
+      "hash": "0x279266faf1704e739e4c9db5dbaa361de604cabb45cda174fe32c98ec922428f",
+      "explorer_url": "https://explorer-test.qday.info/tx/0x279266faf1704e739e4c9db5dbaa361de604cabb45cda174fe32c98ec922428f"
+    },
+    {
+      "label": "Batch paid live in the demo video: 3 recipients, 0.02 tUSD8 each, one signature",
+      "date": "2026-12-09",
+      "hash": "0xac30a939fbe2b6fe4ab3c9667edf952cdb33ad1d2b5178125fdffaaa4824fa47",
+      "explorer_url": "https://explorer-test.qday.info/tx/0xac30a939fbe2b6fe4ab3c9667edf952cdb33ad1d2b5178125fdffaaa4824fa47",
+      "recipients": 3,
+      "amount_each_tusd8": "0.02",
+      "total_tusd8": "0.06"
+    }
+  ],
+  "expected_onchain_result": "Receipt status true; BatchPaid event from the RelayPay contract; each recipient balance up by the batch amount, owner down by the total.",
+  "how_to_verify": [
+    "Open the explorer links above, or run: cast receipt 0xac30a939fbe2b6fe4ab3c9667edf952cdb33ad1d2b5178125fdffaaa4824fa47 status --rpc-url https://rpc-test.qday.info (returns true)",
+    "Watch it happen in the demo (3:07): https://youtu.be/sHNF6xP5PdI"
+  ]
+}

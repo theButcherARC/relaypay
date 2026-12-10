@@ -1,0 +1,110 @@
+{
+  "chain": "Aevum Testnet",
+  "chain_id": 44005,
+  "rpc": "https://rpc-test.qday.info",
+  "explorer": "https://explorer-test.qday.info",
+  "token": {
+    "symbol": "tUSD8",
+    "address": "0x456569838f1d43009A91ebA4263147Afd7233483",
+    "decimals": 6
+  },
+  "claim": "RelayPools committee pool ran a full cycle onchain: 3 members joined with signed consent and locked deposits, all 3 contributed 0.01 tUSD8, and the third contribution settled the 0.03 tUSD8 pot to the cycle recipient. A missed cycle is covered from the member's own locked deposit; a member whose deposit runs out is removed and recorded as a defaulter onchain. Goal pool exercised the missed-goal path: deadline passed at 0.02 of 0.03 collected, creator closed it, both contributors withdrew full refunds.",
+  "contract": {
+    "name": "RelayPools",
+    "address": "0x01cF8C908eBC6b908E22bCb941eC008BE6D85B7e",
+    "explorer_url": "https://explorer-test.qday.info/address/0x01cF8C908eBC6b908E22bCb941eC008BE6D85B7e"
+  },
+  "members": {
+    "A_owner": "0xa04C24A33Dd54cE8142319FEccDd9602C5D1AAaE",
+    "B_creator": "0xc8233b063b90AF45Ad0a6599206c0e9aef4958FB",
+    "C_member": "0x7e8b14e968AbE7a821bd93339952D582Ea87D87a"
+  },
+  "committee_pool": {
+    "id": 0,
+    "members": 3,
+    "per_cycle_tusd8": "0.01",
+    "cycle_length_seconds": 60,
+    "transactions": [
+      {
+        "label": "Create pool",
+        "hash": "0x67811b8bc81fe906add4404aec89917340bcffd5158c9f61d75c544b735a0e77",
+        "explorer_url": "https://explorer-test.qday.info/tx/0x67811b8bc81fe906add4404aec89917340bcffd5158c9f61d75c544b735a0e77"
+      },
+      {
+        "label": "B join (consent + deposit locked)",
+        "hash": "0x6472da2acae9754a1b5017814a90d2cb76dedf337137f4f78400058a86c94c33",
+        "explorer_url": "https://explorer-test.qday.info/tx/0x6472da2acae9754a1b5017814a90d2cb76dedf337137f4f78400058a86c94c33"
+      },
+      {
+        "label": "C join (consent + deposit locked)",
+        "hash": "0x4f1f6e3162dfc8d8720d558b1c2c9a8f6d2358bdb8bd1c48cb500d3cf7977afb",
+        "explorer_url": "https://explorer-test.qday.info/tx/0x4f1f6e3162dfc8d8720d558b1c2c9a8f6d2358bdb8bd1c48cb500d3cf7977afb"
+      },
+      {
+        "label": "A join (consent + deposit locked)",
+        "hash": "0xf91f543c7a91cd72b5e0a009df7f4cfdda8fff9325072e68bce079991f841901",
+        "explorer_url": "https://explorer-test.qday.info/tx/0xf91f543c7a91cd72b5e0a009df7f4cfdda8fff9325072e68bce079991f841901"
+      },
+      {
+        "label": "A contribute cycle 0",
+        "hash": "0x61676eb3fc71f4c5b4cb3b8c36fdb1ef1e53e4a7347d1be6338c63dba3c7931a",
+        "explorer_url": "https://explorer-test.qday.info/tx/0x61676eb3fc71f4c5b4cb3b8c36fdb1ef1e53e4a7347d1be6338c63dba3c7931a"
+      },
+      {
+        "label": "B contribute cycle 0",
+        "hash": "0xeaf3c98a3cee738f76eb417938e1a92a7271b44dd987dfbc4bd012255af255f7",
+        "explorer_url": "https://explorer-test.qday.info/tx/0xeaf3c98a3cee738f76eb417938e1a92a7271b44dd987dfbc4bd012255af255f7"
+      },
+      {
+        "label": "C contribute cycle 0 (settles the cycle, 0.03 pot paid to B)",
+        "hash": "0x0edb0e86b20eebc218299629fb30d10275f5bb1f9a5874c4424d27ee79cc7ff6",
+        "explorer_url": "https://explorer-test.qday.info/tx/0x0edb0e86b20eebc218299629fb30d10275f5bb1f9a5874c4424d27ee79cc7ff6"
+      }
+    ]
+  },
+  "goal_pool": {
+    "id": 1,
+    "goal_tusd8": "0.03",
+    "collected_tusd8": "0.02",
+    "refunds_allowed": true,
+    "transactions": [
+      {
+        "label": "Create pool",
+        "hash": "0x29a092ade66b07ebc4d0cb780a12a0e783b2a0e85114cdd44f4dd239d431a3cf",
+        "explorer_url": "https://explorer-test.qday.info/tx/0x29a092ade66b07ebc4d0cb780a12a0e783b2a0e85114cdd44f4dd239d431a3cf"
+      },
+      {
+        "label": "B contribute 0.01",
+        "hash": "0x567ac694b0dba4276f578ac26495aec2c63b5b74e832102526fe05a7542e1cb1",
+        "explorer_url": "https://explorer-test.qday.info/tx/0x567ac694b0dba4276f578ac26495aec2c63b5b74e832102526fe05a7542e1cb1"
+      },
+      {
+        "label": "C contribute 0.01",
+        "hash": "0xcc50bf25d0cac1778848831adaf53d82a1ad13ca5b4c39ae4640e9f783253515",
+        "explorer_url": "https://explorer-test.qday.info/tx/0xcc50bf25d0cac1778848831adaf53d82a1ad13ca5b4c39ae4640e9f783253515"
+      },
+      {
+        "label": "Creator closes pool after deadline",
+        "hash": "0x19096ed20409fe0e872dacc63d9855ae769c825061a994724452f3b6c6d43b78",
+        "explorer_url": "https://explorer-test.qday.info/tx/0x19096ed20409fe0e872dacc63d9855ae769c825061a994724452f3b6c6d43b78"
+      },
+      {
+        "label": "B withdraws 0.01 refund",
+        "hash": "0x5c9752791c8475f4e6c455eb6b79cdd8a27b88e1990c3baae57db39bc475ba50",
+        "explorer_url": "https://explorer-test.qday.info/tx/0x5c9752791c8475f4e6c455eb6b79cdd8a27b88e1990c3baae57db39bc475ba50"
+      },
+      {
+        "label": "C withdraws 0.01 refund",
+        "hash": "0x16336cb750b4dfbc2493ab06fa190885d31953f10830f85cdfb9f04b3ca5f6b8",
+        "explorer_url": "https://explorer-test.qday.info/tx/0x16336cb750b4dfbc2493ab06fa190885d31953f10830f85cdfb9f04b3ca5f6b8"
+      }
+    ]
+  },
+  "full_run_record": "../POOLS-RUN.md",
+  "expected_onchain_result": "getPool(0) reads mode 0 (Committee), status 1 (Active), perCycleAmount 10000, currentCycle 1 (cycle 0 settled), memberCount 3, joinedCount 3. poolCount() >= 2.",
+  "how_to_verify": [
+    "cast call 0x01cF8C908eBC6b908E22bCb941eC008BE6D85B7e \"poolCount()(uint256)\" --rpc-url https://rpc-test.qday.info",
+    "cast call 0x01cF8C908eBC6b908E22bCb941eC008BE6D85B7e \"membersOf(uint256)(address[])\" 0 --rpc-url https://rpc-test.qday.info",
+    "Open any transaction link above; full step-by-step record in POOLS-RUN.md."
+  ]
+}

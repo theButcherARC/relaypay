@@ -1,0 +1,44 @@
+{
+  "chain": "Aevum Testnet",
+  "chain_id": 44005,
+  "rpc": "https://rpc-test.qday.info",
+  "explorer": "https://explorer-test.qday.info",
+  "token": {
+    "symbol": "tUSD8",
+    "address": "0x456569838f1d43009A91ebA4263147Afd7233483",
+    "decimals": 6
+  },
+  "claim": "An agent executes a scheduled batch at due time with no second signature, inside onchain caps (per-batch cap, total cap, expiry) the agent cannot change. Funds stay in the owner's wallet and move by allowance; the contract never holds them.",
+  "contract": {
+    "name": "RelayPay",
+    "address": "0x2E98ceB86D7601FD417D2937D1DcB543C12B7196",
+    "explorer_url": "https://explorer-test.qday.info/address/0x2E98ceB86D7601FD417D2937D1DcB543C12B7196"
+  },
+  "owner": "0xa04C24A33Dd54cE8142319FEccDd9602C5D1AAaE",
+  "agent": "0xc8233b063b90AF45Ad0a6599206c0e9aef4958FB",
+  "runs": [
+    {
+      "label": "Schedule executed by agent, 3 recipients x 0.02 tUSD8 (0.06 total)",
+      "date": "2026-12-07",
+      "creation_tx": "0xf03ce3205af0716c5cea2046d2899cf34c2241a78e307f60296214928547ebb6",
+      "creation_explorer_url": "https://explorer-test.qday.info/tx/0xf03ce3205af0716c5cea2046d2899cf34c2241a78e307f60296214928547ebb6",
+      "execution_tx": "0x4d6a84b35ffaf55fc30dc513f05f23d9a33849455a11da3a099a444b4ba3ca67",
+      "execution_explorer_url": "https://explorer-test.qday.info/tx/0x4d6a84b35ffaf55fc30dc513f05f23d9a33849455a11da3a099a444b4ba3ca67"
+    },
+    {
+      "label": "Schedule #1 in the demo video, 2 recipients x 0.02 tUSD8 (0.04 total)",
+      "date": "2026-12-09",
+      "schedule_id": 1,
+      "creation_tx": "0xb750d03d1d970342ff085cd1fc3a677e0d5ce916f142a30bb5403bb9cbe61ce1",
+      "creation_explorer_url": "https://explorer-test.qday.info/tx/0xb750d03d1d970342ff085cd1fc3a677e0d5ce916f142a30bb5403bb9cbe61ce1",
+      "execution_tx": "0xf29bb22f5c777e571b271b058c8d9a20fd69162b055adca84d4ce62fd64ad847",
+      "execution_explorer_url": "https://explorer-test.qday.info/tx/0xf29bb22f5c777e571b271b058c8d9a20fd69162b055adca84d4ce62fd64ad847"
+    }
+  ],
+  "expected_onchain_result": "getSchedule(1) reads status 1 (Executed), total 40000 (0.04 tUSD8), recipients paid 20000 each. agentInfo(owner) shows the caps and spent amount recorded in the contract.",
+  "how_to_verify": [
+    "cast call 0x2E98ceB86D7601FD417D2937D1DcB543C12B7196 \"getSchedule(uint256)(address,uint256,uint256,uint8,address[],uint256[])\" 1 --rpc-url https://rpc-test.qday.info",
+    "cast call 0x2E98ceB86D7601FD417D2937D1DcB543C12B7196 \"agentInfo(address)(address,uint256,uint256,uint256,uint256)\" 0xa04C24A33Dd54cE8142319FEccDd9602C5D1AAaE --rpc-url https://rpc-test.qday.info",
+    "Status enum: 0 Pending, 1 Executed, 2 Cancelled, 3 Failed. Amounts are tUSD8 base units (6 decimals)."
+  ]
+}
