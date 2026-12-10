@@ -3,6 +3,29 @@
 Every claim below links to something a judge can open and check. Anything
 not yet proven is marked PENDING instead of being dressed up.
 
+## Judges in 2 minutes
+
+1. Live app: https://relaypay-tau.vercel.app/ Spin the section wheel,
+   all eight sections are one gesture away.
+2. Demo (3:07): https://youtu.be/sHNF6xP5PdI Every action is a real
+   Aevum Testnet transaction.
+3. Proof table in README.md: batch, agent-executed schedule, escrow drop,
+   each explorer-linked.
+4. This file: rubric map below, then evidence per criterion.
+
+## Rubric map
+
+| Criterion | Evidence |
+| --- | --- |
+| Real-world utility | 8 sections in live app; batch, schedule, pools, pay link, drops, each with explorer proof below |
+| UX and presentation | Radial section wheel, Review screen before every signature, 3:07 demo |
+| Demo | 3:07 main cut plus 6:27 chaptered walkthrough, all real transactions |
+| Documentation | README, this evidence map, POOLS-RUN.md, contracts/DEPLOY.md |
+| Technical execution | 2 explorer-verified contracts, 40/40 Foundry tests, onchain agent caps, custody model below |
+| Innovation | Agent executes scheduled batches inside caps it cannot change; committee pools cover a missed cycle from the defaulter's own deposit |
+| Completeness | Eight working sections, public Pay and Claim pages, no dead ends |
+| Ecosystem fit | Built on Aevum Testnet tUSD8 end to end, explorer-verified, honest limits stated |
+
 ## Real-world utility
 
 RelayPay is a stablecoin payment app for the ways people actually pay each
@@ -110,7 +133,13 @@ RelayPools covers it.
 
 ## Honest limits
 
-- Aevum Testnet only. No mainnet deployment is claimed.
-- No ERC-8004: it is not available for external use in this program.
-- Both contracts are verified on the explorer (source published,
-  5 Dec 2026), and the full source is public in this repo.
+1. Aevum Testnet only. No mainnet deployment is claimed.
+2. No ERC-8004: it is not available for external use in this program.
+3. The AI drafts batches only. It holds no keys, never signs, never pays;
+   the owner reviews and signs every payment.
+4. Scheduled execution needs the runner online at the due time; caps are
+   enforced onchain either way, and a missed window never moves funds.
+5. RelayPools has run a full committee cycle and a missed-goal refund
+   onchain (POOLS-RUN.md); larger pools are untested.
+6. Both contracts are verified on the explorer (source published,
+   5 Dec 2026), and the full source is public in this repo.

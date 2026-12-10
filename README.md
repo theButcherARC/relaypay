@@ -10,6 +10,21 @@
 **BUIDL:** https://dorahacks.io/build/53682
 **Judging notes with full proof list:** [JUDGING.md](JUDGING.md)
 
+**Hard numbers:** 2 contracts deployed and explorer-verified on Aevum
+Testnet (chain 44005), 40 of 40 Foundry tests passing, 8 app sections,
+every payment flow behind a Review screen, agent payments bounded by
+onchain caps the agent cannot change.
+
+## Judges in 2 minutes
+
+1. Open the live app. Spin the section wheel: Dashboard, Bulk Pay, CSV
+   Upload, AI Draft, Scheduled Payments, RelayPools, Pay Link, RelayDrops.
+2. Watch the 3:07 demo. Every action in it is a real testnet transaction.
+3. Check the proof table below on the explorer: batch in one signature,
+   scheduled batch executed by the agent inside its caps with no second
+   signature, drop locked in escrow with a claim link.
+4. Read [JUDGING.md](JUDGING.md): rubric map, trust model, honest limits.
+
 | Proof | Transaction |
 | --- | --- |
 | Batch paid, 3 recipients, one signature | [0xac30a939...](https://explorer-test.qday.info/tx/0xac30a939fbe2b6fe4ab3c9667edf952cdb33ad1d2b5178125fdffaaa4824fa47) |
