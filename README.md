@@ -32,14 +32,6 @@ onchain caps the agent cannot change.
 | Scheduled batch executed by agent inside caps, no second signature | [0xf29bb22f...](https://explorer-test.qday.info/tx/0xf29bb22f5c777e571b271b058c8d9a20fd69162b055adca84d4ce62fd64ad847) |
 | Drop created in escrow with claim link | [0x6311d582...](https://explorer-test.qday.info/tx/0x6311d5829fa96f5e24143e867f394aca9abef49ef7d393674e5f198fe38d66f2) |
 
-## Screenshots
-
-| Dashboard | Section wheel |
-| --- | --- |
-| ![Dashboard](docs/screenshots/dash-top.png) | ![Section wheel](docs/screenshots/wheel-open.png) |
-| Bulk Pay | RelayDrops |
-| ![Bulk Pay](docs/screenshots/bulkpay.png) | ![RelayDrops](docs/screenshots/drops.png) |
-
 ## Problem
 
 Paying people in stablecoins is still one transfer at a time, and paying
