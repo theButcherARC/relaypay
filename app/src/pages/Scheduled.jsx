@@ -6,7 +6,7 @@ import {
 import { useAccount, usePublicClient, useWriteContract } from 'wagmi';
 import { TOKEN_SYMBOL } from '../config.js';
 import { relaypay, useAgentInfo, useSchedules, STATUS_LABEL } from '../hooks.js';
-import { fmt, short, useNow, timeLeft, fmtDateTime } from '../lib.jsx';
+import { fmt, short, useNow, timeLeft, fmtDateTime, parseAmount } from '../lib.jsx';
 
 export default function Scheduled() {
   const { address, isConnected } = useAccount();
@@ -19,6 +19,9 @@ export default function Scheduled() {
   const [busy, setBusy] = useState('');
   const [error, setError] = useState('');
   const [filter, setFilter] = useState('all');
+  const [renewPerBatch, setRenewPerBatch] = useState('1');
+  const [renewTotal, setRenewTotal] = useState('1');
+  const [renewExpiry, setRenewExpiry] = useState('2026-12-16');
 
   const upcoming = schedules.filter((s) => s.status === 0);
   const done = schedules.filter((s) => s.status !== 0);
@@ -43,6 +46,17 @@ export default function Scheduled() {
     writeContractAsync({ ...relaypay, functionName: 'cancelSchedule', args: [BigInt(id)] }));
   const revoke = () => act('revoke', () =>
     writeContractAsync({ ...relaypay, functionName: 'revokeAgent', args: [] }));
+  const expired = agent?.isSet && Number(agent.validUntil) * 1000 < Date.now();
+  const renew = () => {
+    const per = parseAmount(renewPerBatch);
+    const tot = parseAmount(renewTotal);
+    const until = Math.floor(new Date(`${renewExpiry}T23:59:59`).getTime() / 1000);
+    if (!per || !tot || !until) { setError('Enter caps above 0 and a valid expiry date.'); return; }
+    act('renew', () => writeContractAsync({
+      ...relaypay, functionName: 'setAgent',
+      args: [agent.agent, per, tot, BigInt(until)],
+    }));
+  };
 
   return (
     <>
@@ -54,7 +68,9 @@ export default function Scheduled() {
             <p>The agent can only execute due batches inside limits you set onchain. It can never change them.</p>
           </div>
           {agent?.isSet
-            ? <span className="status-pill ok"><ShieldCheck size={14} /> Active</span>
+            ? (expired
+              ? <span className="status-pill warn"><AlertTriangle size={14} /> Expired</span>
+              : <span className="status-pill ok"><ShieldCheck size={14} /> Active</span>)
             : <span className="status-pill">Not set</span>}
         </div>
         {!isConnected ? (
@@ -82,6 +98,28 @@ export default function Scheduled() {
               <div className="alert warning" role="status">
                 <AlertTriangle size={20} />
                 <div><b>Before you revoke</b><p>Revoking stops every pending schedule from executing. The schedules stay onchain, they just can no longer be paid by the agent.</p></div>
+              </div>
+              {expired && (
+                <div className="alert warning" role="status">
+                  <AlertTriangle size={20} />
+                  <div><b>Permission expired</b><p>The agent cannot execute anything until you renew. Set new caps and expiry below, then sign once.</p></div>
+                </div>
+              )}
+              <div className="field-grid">
+                <label className="field-label">Per-batch cap ({TOKEN_SYMBOL})
+                  <input type="text" inputMode="decimal" value={renewPerBatch} onChange={(e) => setRenewPerBatch(e.target.value)} />
+                </label>
+                <label className="field-label">Total cap ({TOKEN_SYMBOL})
+                  <input type="text" inputMode="decimal" value={renewTotal} onChange={(e) => setRenewTotal(e.target.value)} />
+                </label>
+                <label className="field-label">Valid until
+                  <input type="date" value={renewExpiry} onChange={(e) => setRenewExpiry(e.target.value)} />
+                </label>
+              </div>
+              <div>
+                <button className="btn btn-primary" onClick={renew} disabled={busy === 'renew'}>
+                  {busy === 'renew' ? <Loader2 size={15} className="spin" /> : <ShieldCheck size={15} />} {expired ? 'Renew agent permission' : 'Update agent permission'}
+                </button>
               </div>
               <div>
                 <button className="btn btn-danger" onClick={revoke} disabled={busy === 'revoke'}>
