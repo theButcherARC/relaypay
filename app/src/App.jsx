@@ -56,7 +56,7 @@ function Brand({ dark = false }) {
 
 function WalletButton({ light = false }) {
   const { address, isConnected } = useAccount();
-  const { connect } = useConnect();
+  const { connectAsync } = useConnect();
   const { disconnect } = useDisconnect();
   const chainId = useChainId();
   const { switchChain } = useSwitchChain();
@@ -67,12 +67,16 @@ function WalletButton({ light = false }) {
       <span style={{ position: 'relative', display: 'inline-block' }}>
         <button
           className={`btn ${light ? 'btn-dark' : 'btn-primary'}`}
-          onClick={() => {
+          onClick={async () => {
             if (typeof window !== 'undefined' && !window.ethereum) {
               setNoWallet((v) => !v);
               return;
             }
-            connect({ connector: injected() });
+            try {
+              await connectAsync({ connector: injected() });
+            } catch {
+              setNoWallet(true);
+            }
           }}
         >
           <Wallet size={16} /> Connect wallet
@@ -88,9 +92,9 @@ function WalletButton({ light = false }) {
               boxShadow: '0 16px 40px rgba(0,0,0,0.35)',
             }}
           >
-            <b>No wallet found in this browser.</b>
+            <b>No wallet responded in this browser.</b>
             <br />
-            Install{' '}
+            If you have a wallet extension, unlock it and try again. Otherwise install{' '}
             <a href="https://metamask.io/download/" target="_blank" rel="noreferrer" style={{ color: '#2DD4BF' }}>
               MetaMask
             </a>{' '}
