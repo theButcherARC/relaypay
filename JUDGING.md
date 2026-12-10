@@ -7,16 +7,23 @@ not yet proven is marked PENDING instead of being dressed up.
 
 RelayPay is a stablecoin payment app for the ways people actually pay each
 other: team payroll and freelancer payouts (batch), recurring obligations
-(scheduled agent payments), and group saving (committee and goal pools).
+(scheduled agent payments), group saving (committee and goal pools), and
+getting paid by link (Pay Link: a fixed-amount or payer-decides link the
+payer settles straight to your wallet in one signature).
 
 - Live app: https://relaypay-tau.vercel.app/
 - First real batch payment on Aevum Testnet, paid through the live app:
   https://explorer-test.qday.info/tx/0x279266faf1704e739e4c9db5dbaa361de604cabb45cda174fe32c98ec922428f
+- Batch paid live in the demo video (3 recipients, 0.02 tUSD8 each, one
+  signature), 9 Dec 2026:
+  https://explorer-test.qday.info/tx/0xac30a939fbe2b6fe4ab3c9667edf952cdb33ad1d2b5178125fdffaaa4824fa47
 
 ## User experience and presentation (15 points)
 
-- One app, seven pages: Dashboard, Bulk Pay, CSV Upload, AI Draft,
-  Scheduled Payments, RelayPools, RelayDrops.
+- One app, eight pages: Dashboard, Bulk Pay, CSV Upload, AI Draft,
+  Scheduled Payments, RelayPools, RelayDrops, Pay Link. A radial section
+  wheel switches pages live as it spins, so every section is one gesture
+  away.
 - Every payment flow passes a Review screen before any signature:
   recipients, amounts, totals, caps and deadlines are shown first.
   Nothing moves on a summary.
@@ -25,8 +32,12 @@ other: team payroll and freelancer payouts (batch), recurring obligations
 
 ## Demo (10 points)
 
-- Demo video: PENDING (script written, recording after the scheduled
-  execution proof below)
+- Demo video (6:27): https://youtu.be/pB9vvxWRKaQ
+  Everything in it is a real transaction on Aevum Testnet, recorded in
+  the live app: batch payment, CSV import, AI draft, a scheduled batch
+  the agent executes on its own, explorer proof of that execution,
+  RelayPools, Pay Link, and a RelayDrops drop created and locked in
+  escrow.
 - Live Demo Day, 15 Dec: the app stays deployed and open; the flows below
   can be run live in the call.
 
@@ -62,6 +73,18 @@ other: team payroll and freelancer payouts (batch), recurring obligations
   Agent execution tx:
   https://explorer-test.qday.info/tx/0x4d6a84b35ffaf55fc30dc513f05f23d9a33849455a11da3a099a444b4ba3ca67
   The schedule reads Executed onchain with all 3 recipients paid.
+- The same flow, end to end in the demo video, 9 Dec 2026: Schedule #1
+  (2 recipients, 0.02 tUSD8 each) created in the app, then executed by
+  the agent with no further signature.
+  Schedule creation tx:
+  https://explorer-test.qday.info/tx/0xb750d03d1d970342ff085cd1fc3a677e0d5ce916f142a30bb5403bb9cbe61ce1
+  Agent execution tx:
+  https://explorer-test.qday.info/tx/0xf29bb22f5c777e571b271b058c8d9a20fd69162b055adca84d4ce62fd64ad847
+- RelayDrops proof, created live in the demo video, 9 Dec 2026: 0.01
+  tUSD8 locked in escrow for one recipient, claimable from the link
+  https://relaypay-tau.vercel.app/#claim/0
+  Drop creation tx:
+  https://explorer-test.qday.info/tx/0x6311d5829fa96f5e24143e867f394aca9abef49ef7d393674e5f198fe38d66f2
 
 ## What makes RelayPools different
 
