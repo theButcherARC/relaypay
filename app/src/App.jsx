@@ -73,6 +73,7 @@ function WalletButton({ light = false }) {
               return;
             }
             try {
+              await window.ethereum.request({ method: 'eth_requestAccounts' });
               await connectAsync({ connector: injected() });
             } catch {
               setNoWallet(true);
