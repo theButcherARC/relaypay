@@ -60,12 +60,46 @@ function WalletButton({ light = false }) {
   const { disconnect } = useDisconnect();
   const chainId = useChainId();
   const { switchChain } = useSwitchChain();
+  const [noWallet, setNoWallet] = useState(false);
 
   if (!isConnected) {
     return (
-      <button className={`btn ${light ? 'btn-dark' : 'btn-primary'}`} onClick={() => connect({ connector: injected() })}>
-        <Wallet size={16} /> Connect wallet
-      </button>
+      <span style={{ position: 'relative', display: 'inline-block' }}>
+        <button
+          className={`btn ${light ? 'btn-dark' : 'btn-primary'}`}
+          onClick={() => {
+            if (typeof window !== 'undefined' && !window.ethereum) {
+              setNoWallet((v) => !v);
+              return;
+            }
+            connect({ connector: injected() });
+          }}
+        >
+          <Wallet size={16} /> Connect wallet
+        </button>
+        {noWallet && (
+          <span
+            role="alert"
+            style={{
+              position: 'absolute', right: 0, top: 'calc(100% + 8px)', zIndex: 60,
+              width: 300, display: 'block', textAlign: 'left',
+              background: '#121820', color: '#F5FAF9', borderRadius: 12,
+              padding: '14px 16px', fontSize: 13, lineHeight: 1.55,
+              boxShadow: '0 16px 40px rgba(0,0,0,0.35)',
+            }}
+          >
+            <b>No wallet found in this browser.</b>
+            <br />
+            Install{' '}
+            <a href="https://metamask.io/download/" target="_blank" rel="noreferrer" style={{ color: '#2DD4BF' }}>
+              MetaMask
+            </a>{' '}
+            and reload, or open this page inside your phone wallet app browser
+            (MetaMask or Trust Wallet). Then connect and switch to Aevum Testnet
+            (chain 44005). No wallet is needed to watch the demo or read the proof.
+          </span>
+        )}
+      </span>
     );
   }
   if (chainId !== CHAIN_ID) {

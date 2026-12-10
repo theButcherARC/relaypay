@@ -23,6 +23,7 @@ export default function Claim({ dropId }) {
   const [busy, setBusy] = useState(false);
   const [done, setDone] = useState(false);
   const [error, setError] = useState('');
+  const [noWallet, setNoWallet] = useState(false);
 
   const allocQ = useReadContract({
     ...relaypay,
@@ -93,9 +94,16 @@ export default function Claim({ dropId }) {
               <div className="subtle-note"><ShieldCheck size={15} /> Only wallets on the list can claim, each exactly once. Unclaimed funds return to the creator after the deadline.</div>
 
               {!isConnected ? (
-                <button className="btn btn-primary full" onClick={() => connect({ connector: injected() })}>
-                  <Wallet size={16} /> Connect wallet to check your share
-                </button>
+                <>
+                  <button className="btn btn-primary full" onClick={() => { if (!window.ethereum) { setNoWallet(true); return; } connect({ connector: injected() }); }}>
+                    <Wallet size={16} /> Connect wallet to check your share
+                  </button>
+                  {noWallet && (
+                    <div className="subtle-note" role="alert">
+                      No wallet found in this browser. Install <a href="https://metamask.io/download/" target="_blank" rel="noreferrer">MetaMask</a> and reload, or open this link inside your phone wallet app browser (MetaMask or Trust Wallet), then connect on Aevum Testnet (chain 44005).
+                    </div>
+                  )}
+                </>
               ) : chainId !== CHAIN_ID ? (
                 <button className="btn btn-primary full" onClick={() => switchChain({ chainId: CHAIN_ID })}>
                   Switch to Aevum Testnet

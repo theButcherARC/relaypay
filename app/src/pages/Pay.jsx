@@ -42,6 +42,7 @@ export default function Pay({ link }) {
   const [busy, setBusy] = useState(false);
   const [receipt, setReceipt] = useState(null);
   const [error, setError] = useState('');
+  const [noWallet, setNoWallet] = useState(false);
 
   const to = link?.to || '';
   const fixedStr = link?.amount || '';
@@ -145,9 +146,16 @@ export default function Pay({ link }) {
               )}
 
               {!isConnected ? (
-                <button className="btn btn-primary full" onClick={() => connect({ connector: injected() })}>
-                  <Wallet size={16} /> Connect wallet to pay
-                </button>
+                <>
+                  <button className="btn btn-primary full" onClick={() => { if (!window.ethereum) { setNoWallet(true); return; } connect({ connector: injected() }); }}>
+                    <Wallet size={16} /> Connect wallet to pay
+                  </button>
+                  {noWallet && (
+                    <div className="subtle-note" role="alert">
+                      No wallet found in this browser. Install <a href="https://metamask.io/download/" target="_blank" rel="noreferrer">MetaMask</a> and reload, or open this link inside your phone wallet app browser (MetaMask or Trust Wallet), then connect on Aevum Testnet (chain 44005).
+                    </div>
+                  )}
+                </>
               ) : chainId !== CHAIN_ID ? (
                 <button className="btn btn-primary full" onClick={() => switchChain({ chainId: CHAIN_ID })}>
                   Switch to Aevum Testnet
