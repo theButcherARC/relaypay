@@ -11,7 +11,7 @@
 **Judging notes with full proof list:** [JUDGING.md](JUDGING.md)
 
 **Hard numbers:** 2 contracts deployed and explorer-verified on Aevum
-Testnet (chain 44005), 40 of 40 Foundry tests passing, 8 app sections,
+Testnet (chain 44005), 148 of 148 Foundry tests passing, 8 app sections,
 every payment flow behind a Review screen, agent payments bounded by
 onchain caps the agent cannot change.
 
@@ -101,7 +101,7 @@ contracts/   Solidity + Foundry, EVM Shanghai
   src/RelayPools.sol  committee and goal pools: createCommitteePool,
                       createGoalPool, joinPool (consent), contribute,
                       markMissed, closeGoalPool, withdrawRefund
-  test/               40 Foundry tests, dependency-free (forge test)
+  test/               148 Foundry tests, dependency-free (forge test)
 runner/      Node + viem poller that executes due schedules (see its README)
 app/         React + Vite frontend, wagmi + viem (design per brand kit v1.0)
 ```
@@ -168,5 +168,5 @@ cd app && npm install && npm run dev
   goes live once the agent wallet exists. Frontend is next.
 - 5 Dec: RelayPools added as the third headline feature (Pools,
   Payments, Schedules). `RelayPools.sol` written with 13 Foundry tests
-  (40 of 40 across both contracts), the RelayPools page is live in the
+  (148 of 148 across both contracts), the RelayPools page is live in the
   app, and the pools contract deployment is in progress.

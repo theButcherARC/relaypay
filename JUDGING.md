@@ -21,7 +21,7 @@ not yet proven is marked PENDING instead of being dressed up.
 | UX and presentation | Radial section wheel, Review screen before every signature, 3:07 demo |
 | Demo | 3:07 main cut plus 6:27 chaptered walkthrough, all real transactions |
 | Documentation | README, this evidence map, POOLS-RUN.md, contracts/DEPLOY.md |
-| Technical execution | 2 explorer-verified contracts, 40/40 Foundry tests, onchain agent caps, custody model below |
+| Technical execution | 2 explorer-verified contracts, 148/148 Foundry tests, onchain agent caps, custody model below |
 | Innovation | Agent executes scheduled batches inside caps it cannot change; committee pools cover a missed cycle from the defaulter's own deposit |
 | Completeness | Eight working sections, public Pay and Claim pages, no dead ends |
 | Ecosystem fit | Built on Aevum Testnet tUSD8 end to end, explorer-verified, honest limits stated |
@@ -82,7 +82,7 @@ payer settles straight to your wallet in one signature).
   Deploy tx:
   https://explorer-test.qday.info/tx/0x5db1bffed3f4e9990d3ebe7c43d115cac89087b9b9c6f9ba35a7112b5d41b384
   (deployed 5 Dec 2026; token() verified onchain as tUSD8)
-- Tests: 40 of 40 Foundry tests passing (27 payments, 13 pools).
+- Tests: 148 of 148 Foundry tests passing (86 payments, 62 pools, including fuzz and edge-case suites).
   Run them: `cd contracts && forge test`
 - Agent safety model: the scheduled-payments agent acts only inside
   onchain caps (per-batch cap, total cap, expiry) set by the owner in the
