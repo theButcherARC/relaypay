@@ -4,6 +4,17 @@
 > Built for Aevum Builder Challenge #1 (QDay) on DoraHacks.
 > Build window: 16 Nov to 11 Dec 2026. All code in this repo was written inside that window.
 
+**Live app:** https://relaypay-tau.vercel.app/
+**Demo video (6:27, every action a real Aevum Testnet transaction):** https://youtu.be/pB9vvxWRKaQ
+**BUIDL:** https://dorahacks.io/build/53682
+**Judging notes with full proof list:** [JUDGING.md](JUDGING.md)
+
+| Proof | Transaction |
+| --- | --- |
+| Batch paid, 3 recipients, one signature | [0xac30a939...](https://explorer-test.qday.info/tx/0xac30a939fbe2b6fe4ab3c9667edf952cdb33ad1d2b5178125fdffaaa4824fa47) |
+| Scheduled batch executed by agent inside caps, no second signature | [0xf29bb22f...](https://explorer-test.qday.info/tx/0xf29bb22f5c777e571b271b058c8d9a20fd69162b055adca84d4ce62fd64ad847) |
+| Drop created in escrow with claim link | [0x6311d582...](https://explorer-test.qday.info/tx/0x6311d5829fa96f5e24143e867f394aca9abef49ef7d393674e5f198fe38d66f2) |
+
 ## Problem
 
 Paying people in stablecoins is still one transfer at a time, and paying
@@ -14,7 +25,7 @@ whole batch and let an agent pay it at due time inside caps you set.
 
 ## What it does
 
-Seven pages, nothing else:
+Eight sections, one radial wheel to move between them:
 
 - **Dashboard** - tUSD8 balance, network status, upcoming scheduled
   batches, recent activity from contract events, agent permission summary.
@@ -41,6 +52,9 @@ Seven pages, nothing else:
   listed wallet claims its own amount, once. Anything unclaimed returns
   to the giver after the claim deadline, so funds are never wasted on
   dead wallets.
+- **Pay Link** - create a payment link with a fixed amount, or let the
+  payer decide, and share it anywhere. The payer pays straight to your
+  wallet in one signature, no account needed on either side.
 
 Every flow passes a Review screen before any signature: recipients,
 amounts, total, and sanity checks (balance, duplicates, new payees, cap
