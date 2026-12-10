@@ -32,7 +32,8 @@ payer settles straight to your wallet in one signature).
 
 ## Demo (10 points)
 
-- Demo video (6:27): https://youtu.be/pB9vvxWRKaQ
+- Demo video (3:07): https://youtu.be/sHNF6xP5PdI
+  Full 6:27 walkthrough with chapters: https://youtu.be/pB9vvxWRKaQ
   Everything in it is a real transaction on Aevum Testnet, recorded in
   the live app: batch payment, CSV import, AI draft, a scheduled batch
   the agent executes on its own, explorer proof of that execution,
@@ -64,6 +65,11 @@ payer settles straight to your wallet in one signature).
   onchain caps (per-batch cap, total cap, expiry) set by the owner in the
   contract. The agent can never change its own limits. Cancel and revoke
   are one transaction each.
+- Custody: batch and scheduled funds stay in the owner's wallet and move
+  by allowance at execution; the contract never holds them. RelayDrops is
+  the one escrow, by design, and unclaimed funds return to the giver after
+  the deadline. The AI drafts batches only; it holds no keys, never signs,
+  never pays.
 - Scheduled execution proof (agent pays a due batch on its own): DONE,
   7 Dec 2026. A batch of 3 payments of 0.02 tUSD8 (0.06 total) was
   reviewed and scheduled in the live app; the runner executed it at the

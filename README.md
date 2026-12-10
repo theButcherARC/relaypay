@@ -5,7 +5,8 @@
 > Build window: 16 Nov to 11 Dec 2026. All code in this repo was written inside that window.
 
 **Live app:** https://relaypay-tau.vercel.app/
-**Demo video (6:27, every action a real Aevum Testnet transaction):** https://youtu.be/pB9vvxWRKaQ
+**Demo video (3:07, every action a real Aevum Testnet transaction):** https://youtu.be/sHNF6xP5PdI
+**Full 6:27 walkthrough with chapters:** https://youtu.be/pB9vvxWRKaQ
 **BUIDL:** https://dorahacks.io/build/53682
 **Judging notes with full proof list:** [JUDGING.md](JUDGING.md)
 
