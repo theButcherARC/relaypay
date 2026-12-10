@@ -55,6 +55,7 @@ export default function Scheduled() {
     act('renew', () => writeContractAsync({
       ...relaypay, functionName: 'setAgent',
       args: [agent.agent, per, tot, BigInt(until)],
+      gas: 200000n,
     }));
   };
 
