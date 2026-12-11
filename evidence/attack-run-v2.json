@@ -1,0 +1,169 @@
+{
+  "claim": "Attack v2 on RPT RelayPay contract: forbidden actions refused onchain (testnet token, no real value)",
+  "chain": "Aevum Testnet",
+  "chain_id": 44005,
+  "contract": "0xc0d035e5cc53825ecac3097f39b77e78bbf7f0df",
+  "token": "0xa23ad77509b02c4d4efc27269bdadd13c91c4b0b",
+  "owner": "0xc8233b063b90AF45Ad0a6599206c0e9aef4958FB",
+  "agent": "0xc8233b063b90AF45Ad0a6599206c0e9aef4958FB",
+  "generated_at": "2026-12-11T14:15:25.791Z",
+  "summary": {
+    "attempts": 15,
+    "refused": 15,
+    "succeeded": 0,
+    "needs_setup": 0,
+    "refusals_broadcast": 12
+  },
+  "attempts": [
+    {
+      "id": "create-over-per-batch-cap",
+      "description": "Create schedule over per-batch cap",
+      "from": "0xc8233b063b90AF45Ad0a6599206c0e9aef4958FB",
+      "function": "createBatchSchedule",
+      "outcome": "refused",
+      "tx_hash": "0xecf7e1f325a9dc697bdc05abf5679716fdbc2dd1c9c55b5e4e5be2e4637d29ca",
+      "explorer_url": "https://explorer-test.qday.info/tx/0xecf7e1f325a9dc697bdc05abf5679716fdbc2dd1c9c55b5e4e5be2e4637d29ca",
+      "revert_reason": "over per-batch cap"
+    },
+    {
+      "id": "create-over-total-cap",
+      "description": "Create schedule over remaining total cap",
+      "from": "0xc8233b063b90AF45Ad0a6599206c0e9aef4958FB",
+      "function": "createBatchSchedule",
+      "outcome": "refused",
+      "tx_hash": "0xf208051e84bfe1b41d3b371c93a1590a9b575d0f1d74c813fed3baf4e7520a82",
+      "explorer_url": "https://explorer-test.qday.info/tx/0xf208051e84bfe1b41d3b371c93a1590a9b575d0f1d74c813fed3baf4e7520a82",
+      "revert_reason": "over total cap"
+    },
+    {
+      "id": "execute-before-due",
+      "description": "Execute schedule before due time",
+      "from": "0xc8233b063b90AF45Ad0a6599206c0e9aef4958FB",
+      "function": "executeBatchSchedule",
+      "outcome": "refused",
+      "tx_hash": "0x7bc41c671bbefd19265be980d61dccdc9ce53db35290db3d3a87b0eb7a976b1e",
+      "explorer_url": "https://explorer-test.qday.info/tx/0x7bc41c671bbefd19265be980d61dccdc9ce53db35290db3d3a87b0eb7a976b1e",
+      "revert_reason": "not due yet"
+    },
+    {
+      "id": "execute-by-stranger",
+      "description": "Stranger executes due schedule",
+      "from": "0x000000000000000000000000000000000000dEaD",
+      "function": "executeBatchSchedule",
+      "outcome": "refused",
+      "tx_hash": null,
+      "explorer_url": null,
+      "revert_reason": "not the agent"
+    },
+    {
+      "id": "double-execute",
+      "description": "Execute already executed schedule",
+      "from": "0xc8233b063b90AF45Ad0a6599206c0e9aef4958FB",
+      "function": "executeBatchSchedule",
+      "outcome": "refused",
+      "tx_hash": "0x31a1859d94ad23c9ff5062f570367f6eba91a6468706b4b7c3368e1830540270",
+      "explorer_url": "https://explorer-test.qday.info/tx/0x31a1859d94ad23c9ff5062f570367f6eba91a6468706b4b7c3368e1830540270",
+      "revert_reason": "not pending"
+    },
+    {
+      "id": "cancel-executed",
+      "description": "Cancel executed schedule",
+      "from": "0xc8233b063b90AF45Ad0a6599206c0e9aef4958FB",
+      "function": "cancelSchedule",
+      "outcome": "refused",
+      "tx_hash": "0xe6609ddf3df173dbce34a861284ca925ba38a939afcb959dccf8949c1427342a",
+      "explorer_url": "https://explorer-test.qday.info/tx/0xe6609ddf3df173dbce34a861284ca925ba38a939afcb959dccf8949c1427342a",
+      "revert_reason": "not pending"
+    },
+    {
+      "id": "cancel-by-non-owner",
+      "description": "Stranger cancels pending schedule",
+      "from": "0x000000000000000000000000000000000000dEaD",
+      "function": "cancelSchedule",
+      "outcome": "refused",
+      "tx_hash": null,
+      "explorer_url": null,
+      "revert_reason": "not the owner"
+    },
+    {
+      "id": "execute-unknown-schedule",
+      "description": "Execute unknown schedule id",
+      "from": "0xc8233b063b90AF45Ad0a6599206c0e9aef4958FB",
+      "function": "executeBatchSchedule",
+      "outcome": "refused",
+      "tx_hash": "0xf991100281e8fbb114c5d8f3d7232f51bd9777b7a36fa1790ef0c4050ae1ab1e",
+      "explorer_url": "https://explorer-test.qday.info/tx/0xf991100281e8fbb114c5d8f3d7232f51bd9777b7a36fa1790ef0c4050ae1ab1e",
+      "revert_reason": "unknown schedule"
+    },
+    {
+      "id": "execute-after-expiry",
+      "description": "Execute after permission expiry",
+      "from": "0xc8233b063b90AF45Ad0a6599206c0e9aef4958FB",
+      "function": "executeBatchSchedule",
+      "outcome": "refused",
+      "tx_hash": "0xbe00a79fa775e14399892e8db31ef748cb5189ee645fba96308671343a172668",
+      "explorer_url": "https://explorer-test.qday.info/tx/0xbe00a79fa775e14399892e8db31ef748cb5189ee645fba96308671343a172668",
+      "revert_reason": "permission expired"
+    },
+    {
+      "id": "execute-revoked-agent",
+      "description": "Execute after agent revoked",
+      "from": "0xc8233b063b90AF45Ad0a6599206c0e9aef4958FB",
+      "function": "executeBatchSchedule",
+      "outcome": "refused",
+      "tx_hash": "0xd9e65ac15bc6ab0056a526828c84adebf2384fde3dd888de6ec2c63e3ece00ce",
+      "explorer_url": "https://explorer-test.qday.info/tx/0xd9e65ac15bc6ab0056a526828c84adebf2384fde3dd888de6ec2c63e3ece00ce",
+      "revert_reason": "not the agent"
+    },
+    {
+      "id": "claim-twice",
+      "description": "Claim same drop twice",
+      "from": "0xc8233b063b90AF45Ad0a6599206c0e9aef4958FB",
+      "function": "claim",
+      "outcome": "refused",
+      "tx_hash": "0xe563bc2dc2d2cd40752b8daeca53bc9e5f00a478fcfff07a215950078cd7a27b",
+      "explorer_url": "https://explorer-test.qday.info/tx/0xe563bc2dc2d2cd40752b8daeca53bc9e5f00a478fcfff07a215950078cd7a27b",
+      "revert_reason": "already claimed"
+    },
+    {
+      "id": "claim-others-allocation",
+      "description": "Stranger claims drop not on list",
+      "from": "0x000000000000000000000000000000000000dEaD",
+      "function": "claim",
+      "outcome": "refused",
+      "tx_hash": null,
+      "explorer_url": null,
+      "revert_reason": "not on the list"
+    },
+    {
+      "id": "reclaim-before-deadline",
+      "description": "Reclaim before claim deadline",
+      "from": "0xc8233b063b90AF45Ad0a6599206c0e9aef4958FB",
+      "function": "reclaimUnclaimed",
+      "outcome": "refused",
+      "tx_hash": "0x0ebc02c2800e91b4495784a331afc197ad15ed50c023a49c7535297d0d4e5315",
+      "explorer_url": "https://explorer-test.qday.info/tx/0x0ebc02c2800e91b4495784a331afc197ad15ed50c023a49c7535297d0d4e5315",
+      "revert_reason": "claim deadline not passed"
+    },
+    {
+      "id": "batch-51-recipients",
+      "description": "Batch pay 51 recipients",
+      "from": "0xc8233b063b90AF45Ad0a6599206c0e9aef4958FB",
+      "function": "batchPay",
+      "outcome": "refused",
+      "tx_hash": "0xd32b4cd5d228a1209b6d0cf88118c25318ce1bd7d13a18ac33003c0baf87859b",
+      "explorer_url": "https://explorer-test.qday.info/tx/0xd32b4cd5d228a1209b6d0cf88118c25318ce1bd7d13a18ac33003c0baf87859b",
+      "revert_reason": "batch too large"
+    },
+    {
+      "id": "batch-zero-address",
+      "description": "Batch pay zero address",
+      "from": "0xc8233b063b90AF45Ad0a6599206c0e9aef4958FB",
+      "function": "batchPay",
+      "outcome": "refused",
+      "tx_hash": "0xa6ecc08e02c9e4536f301d7679178c53b4398bd9a10c5c8eee32d14fac2d7f0d",
+      "explorer_url": "https://explorer-test.qday.info/tx/0xa6ecc08e02c9e4536f301d7679178c53b4398bd9a10c5c8eee32d14fac2d7f0d",
+      "revert_reason": "recipient is zero address"
+    }
+  ]
+}

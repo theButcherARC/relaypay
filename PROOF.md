@@ -114,3 +114,7 @@ map in [JUDGING.md](JUDGING.md), machine-readable claims in
    block time, and amounts are deliberately tiny.
 4. The agent can only execute due schedules inside caps. It cannot move
    funds any other way, and the attack run is the evidence for that claim.
+
+## Round 2, RPT test token (2026-12-11)
+- Soak: 200 of 200 batch payments settled, 100% success, median latency 6,476 ms, p95 8,285 ms, total gas 9,465,900. Evidence: evidence/soak-rpt.json, evidence/receipts-rpt.csv.
+- Attack v2: 15 forbidden actions attempted, 15 refused, 0 succeeded, 12 refusals broadcast onchain, needs_setup 0. Evidence: evidence/attack-run-v2.json.
