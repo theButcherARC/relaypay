@@ -24,6 +24,7 @@ export const claimLinkFor = (id, custom) => {
   if (custom.from) q.set('f', custom.from.slice(0, 40));
   if (custom.reason) q.set('r', custom.reason.slice(0, 100));
   if (custom.logo && /^https:\/\//.test(custom.logo)) q.set('logo', custom.logo.slice(0, 200));
+  if (custom.banner && /^https:\/\//.test(custom.banner)) q.set('banner', custom.banner.slice(0, 200));
   const s = q.toString();
   return s ? `${base}?${s}` : base;
 };
@@ -205,6 +206,9 @@ export default function RelayDrops({ startFlow }) {
           <label className="field-label">Your logo image link (https)
             <input type="url" placeholder="https://your-site.com/logo.png" value={custom.logo || ''} onChange={(e) => saveCustom({ ...custom, logo: e.target.value })} />
           </label>
+          <label className="field-label">Banner image link (optional, RelayPay banner by default)
+            <input type="url" placeholder="https://your-site.com/banner.jpg" value={custom.banner || ''} onChange={(e) => saveCustom({ ...custom, banner: e.target.value })} />
+          </label>
           <div className="theme-row" role="radiogroup" aria-label="Claim page theme">
             {Object.entries(DROP_THEMES).map(([name, color]) => (
               <button key={name} type="button" role="radio" aria-checked={(custom.theme || 'teal') === name}
@@ -215,6 +219,9 @@ export default function RelayDrops({ startFlow }) {
             <span className="fine-print">Theme: {custom.theme || 'teal'}. Title, message and theme travel inside the claim link.</span>
           </div>
           <div className="drop-preview" style={{ borderTop: `4px solid ${DROP_THEMES[custom.theme || 'teal']}` }}>
+            <div className="claim-banner" style={custom.banner && /^https:\/\//.test(custom.banner) ? { backgroundImage: `url(${custom.banner})` } : { background: `linear-gradient(120deg, ${DROP_THEMES[custom.theme || 'teal']}, #14b8a6)` }}>
+              {!(custom.banner && /^https:\/\//.test(custom.banner)) && <span>RelayPay</span>}
+            </div>
             {custom.logo && /^https:\/\//.test(custom.logo) && <img src={custom.logo} alt="" style={{ width: 44, height: 44, objectFit: 'contain', borderRadius: 10 }} />}
             <b>{custom.title || 'RelayDrop'}</b>
             {custom.from && <span>From {custom.from}</span>}

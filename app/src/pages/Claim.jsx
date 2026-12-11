@@ -20,6 +20,7 @@ export default function Claim({ dropId }) {
   const giverName = (params.get('f') || '').slice(0, 40);
   const reason = (params.get('r') || '').slice(0, 100);
   const giverLogo = /^https:\/\//.test(params.get('logo') || '') ? params.get('logo').slice(0, 200) : '';
+  const banner = /^https:\/\//.test(params.get('banner') || '') ? params.get('banner').slice(0, 200) : '';
   const { address, isConnected } = useAccount();
   const chainId = useChainId();
   const { connect } = useConnect();
@@ -78,6 +79,9 @@ export default function Claim({ dropId }) {
 
       <main className="claim-main">
         <div className="panel narrow" style={{ borderTop: `5px solid ${themeColor}` }}>
+          <div className="claim-banner" style={banner ? { backgroundImage: `url(${banner})` } : { background: `linear-gradient(120deg, ${themeColor}, #14b8a6)` }}>
+            {!banner && <span>RelayPay</span>}
+          </div>
           <div className="ai-heading">
             <span>{giverLogo ? <img src={giverLogo} alt="" style={{ width: 40, height: 40, objectFit: 'contain', borderRadius: 10 }} /> : <Gift size={20} />}</span>
             <div>
