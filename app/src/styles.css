@@ -272,6 +272,7 @@ a { color: var(--teal); }
   max-width: 1180px; margin: 0 auto; padding: 36px 28px 30px;
   display: grid; grid-template-columns: 1.08fr 0.92fr; gap: 52px; align-items: start;
 }
+.hero-eyebrow { display: inline-flex; align-items: center; gap: 8px; padding: 7px 14px; border: 1px solid var(--border, #e2ecea); border-radius: 999px; background: rgba(255,255,255,0.7); font-size: 13px; font-weight: 600; color: var(--muted, #5b6b68); }
 .hero-copy h1 {
   font-size: clamp(38px, 4.8vw, 58px); line-height: 1.04;
   letter-spacing: -0.03em; font-weight: 600; margin: 16px 0;

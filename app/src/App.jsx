@@ -392,6 +392,7 @@ function Landing({ enter }) {
 
       <section className="hero">
         <div className="hero-copy">
+          <span className="hero-eyebrow"><span className="live-dot small">Live</span> On Aevum Testnet, agent caps enforced onchain</span>
           <h1>
             <span className="w-reveal">Stablecoin</span>{' '}
             <span className="w-reveal" style={{ animationDelay: '0.06s' }}>payments,</span>{' '}
