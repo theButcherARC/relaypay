@@ -101,9 +101,9 @@ export function useDrops(address) {
   return { drops, isLoading: idsQ.isLoading || detailsQ.isLoading, refetch: () => { idsQ.refetch(); detailsQ.refetch(); } };
 }
 
-export function useDrop(id) {
+export function useDrop(id, contractAddress) {
   const q = useReadContract({
-    ...relaypay,
+    address: contractAddress || RELAYPAY_ADDRESS, abi: RELAYPAY_ABI,
     functionName: 'getDrop',
     args: id !== null && id !== undefined ? [BigInt(id)] : undefined,
     query: { enabled: id !== null && id !== undefined, refetchInterval: 15000 },

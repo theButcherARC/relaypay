@@ -25,7 +25,11 @@ export default function Claim({ dropId }) {
   const chainId = useChainId();
   const { connect } = useConnect();
   const { switchChain } = useSwitchChain();
-  const { drop, isLoading } = useDrop(dropId);
+  const RPT_CONTRACT='0xc0d035e5cc53825ecac3097f39b77e78bbf7f0df';
+  const isRpt=(params.get('c')||'').toLowerCase()===RPT_CONTRACT;
+  const contract=isRpt?{...relaypay,address:RPT_CONTRACT}:relaypay;
+  const SYM=isRpt?'RPT':TOKEN_SYMBOL;
+  const { drop, isLoading } = useDrop(dropId, isRpt?RPT_CONTRACT:undefined);
   const now = useNow();
   const { writeContractAsync } = useWriteContract();
   const publicClient = usePublicClient();
@@ -35,13 +39,13 @@ export default function Claim({ dropId }) {
   const [noWallet, setNoWallet] = useState(false);
 
   const allocQ = useReadContract({
-    ...relaypay,
+    ...contract,
     functionName: 'allocationOf',
     args: address && drop ? [BigInt(dropId), address] : undefined,
     query: { enabled: !!address && !!drop, refetchInterval: 15000 },
   });
   const claimedQ = useReadContract({
-    ...relaypay,
+    ...contract,
     functionName: 'hasClaimed',
     args: address && drop ? [BigInt(dropId), address] : undefined,
     query: { enabled: !!address && !!drop, refetchInterval: 15000 },
@@ -56,7 +60,7 @@ export default function Claim({ dropId }) {
     setError('');
     setBusy(true);
     try {
-      const hash = await writeContractAsync({ ...relaypay, functionName: 'claim', args: [BigInt(dropId)] });
+      const hash = await writeContractAsync({ ...contract, functionName: 'claim', args: [BigInt(dropId)] });
       await publicClient.waitForTransactionReceipt({ hash });
       setDone(true);
       claimedQ.refetch();
@@ -98,9 +102,9 @@ export default function Claim({ dropId }) {
             <>
               <div className="network-detail">
                 <span>Created by</span><b className="mono">{short(drop.giver)}</b>
-                <span>Total in escrow</span><b>{fmt(drop.total)} {TOKEN_SYMBOL}</b>
+                <span>Total in escrow</span><b>{fmt(drop.total)} {SYM}</b>
                 <span>Listed wallets</span><b>{drop.recipients.length}</b>
-                <span>Claimed so far</span><b>{fmt(drop.claimedTotal)} {TOKEN_SYMBOL}</b>
+                <span>Claimed so far</span><b>{fmt(drop.claimedTotal)} {SYM}</b>
                 <span>Claim deadline</span><b>{fmtDateTime(drop.claimDeadline)}</b>
                 <span>Status</span><b>{drop.closed ? 'Closed' : expired ? 'Deadline passed' : `Open, ${timeLeft(drop.claimDeadline, now)}`}</b>
               </div>
@@ -128,13 +132,13 @@ export default function Claim({ dropId }) {
                 <>
                   <div className="claim-amount">
                     <span>Your share</span>
-                    <strong>{fmt(allocation)} {TOKEN_SYMBOL}</strong>
+                    <strong>{fmt(allocation)} {SYM}</strong>
                   </div>
                   {expired ? (
                     <div className="alert warning" role="status"><Clock3 size={16} /> The claim deadline has passed for this drop.</div>
                   ) : (
                     <button className="btn btn-primary full" onClick={claim} disabled={busy || !eligible}>
-                      {busy ? <><Loader2 size={16} className="spin" /> Claiming</> : <>Claim {fmt(allocation)} {TOKEN_SYMBOL}</>}
+                      {busy ? <><Loader2 size={16} className="spin" /> Claiming</> : <>Claim {fmt(allocation)} {SYM}</>}
                     </button>
                   )}
                 </>
