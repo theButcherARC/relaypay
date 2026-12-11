@@ -233,7 +233,8 @@ a { color: var(--teal); }
 
 /* ---------- brand ---------- */
 .brand { display: inline-flex; align-items: center; gap: 9px; color: var(--ink); }
-.brand img { border-radius: 8px; }
+.brand img { width: 34px; height: 34px; object-fit: contain; border-radius: 8px; }
+.brand span { font-size: 18px; font-weight: 600; letter-spacing: -0.01em; }
 .brand b { font-size: 18px; font-weight: 600; letter-spacing: -0.01em; }
 .brand.on-dark { color: var(--ink); }
 .brand.static { pointer-events: none; }
@@ -1023,8 +1024,10 @@ textarea { resize: vertical; min-height: 96px; line-height: 1.5; }
 .member-tag { color: var(--teal-deep); font-weight: 600; font-size: 12px; }
 
 /* ---------- claim page ---------- */
-.claim-page { min-height: 100vh; padding: 22px 18px 44px; }
+.claim-page { min-height: 100vh; padding: 22px 18px 44px; background: var(--bg, #f5faf9); }
 .claim-page .topbar { max-width: 620px; margin: 0 auto 22px; display: flex; align-items: center; justify-content: space-between; }
+.claim-main { max-width: 620px; margin: 0 auto; }
+.claim-main .panel { box-shadow: 0 18px 50px rgba(18,24,32,0.08); }
 .claim-amount { font-size: 30px; font-weight: 600; letter-spacing: -0.02em; }
 
 /* ---------- skeleton ---------- */
