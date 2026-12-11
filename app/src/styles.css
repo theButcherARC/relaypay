@@ -280,6 +280,10 @@ a { color: var(--teal); }
 .hero-sub { font-size: 17px; line-height: 1.62; color: var(--muted); max-width: 33rem; margin: 0 0 28px; }
 .hero-cta { display: flex; gap: 12px; flex-wrap: wrap; }
 .hero-tag { margin-top: 24px; font-weight: 600; letter-spacing: 0.01em; color: var(--teal); }
+.hero-proof { display: flex; gap: 12px; margin-top: 28px; flex-wrap: wrap; }
+.hero-proof-item { flex: 1 1 130px; padding: 16px 18px; border: 1px solid var(--border, #e2ecea); border-radius: 16px; background: rgba(255,255,255,0.65); }
+.hero-proof-item strong { display: block; font-size: 26px; line-height: 1.1; color: var(--ink, #121820); }
+.hero-proof-item span { display: block; margin-top: 4px; font-size: 13px; color: var(--muted, #5b6b68); }
 
 .hero-stage { display: flex; flex-direction: column; align-items: stretch; gap: 18px; }
 

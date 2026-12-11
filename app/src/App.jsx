@@ -410,6 +410,11 @@ function Landing({ enter }) {
             <a className="btn btn-ghost btn-lg" href="#features">Explore Features</a>
           </div>
           <p className="hero-tag">Prepare. Review. Relay.</p>
+          <div className="hero-proof">
+            <div className="hero-proof-item"><strong>148/148</strong><span>Contract tests passing</span></div>
+            <div className="hero-proof-item"><strong>8/8</strong><span>Attacks refused onchain</span></div>
+            <div className="hero-proof-item"><strong>25/25</strong><span>Payments settled, median 5.8s</span></div>
+          </div>
         </div>
 
         <div className="hero-stage" ref={heroStageRef}>
@@ -444,7 +449,7 @@ function Landing({ enter }) {
             </div>
             <div className="proof-stats">
               <div className="proof-stat"><strong>2</strong><span>Contracts verified onchain</span></div>
-              <div className="proof-stat"><strong>40/40</strong><span>Contract tests passing</span></div>
+              <div className="proof-stat"><strong>148/148</strong><span>Contract tests passing</span></div>
               <div className="proof-stat"><strong>1st</strong><span>Batch paid onchain</span></div>
             </div>
             <div className="proof-row"><span>Payments contract</span><a className="mono" href={addressUrl(RELAYPAY_ADDRESS)} target="_blank" rel="noreferrer">{short(RELAYPAY_ADDRESS)} <ExternalLink size={12} /></a></div>
