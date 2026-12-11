@@ -20,6 +20,7 @@ import RelayPools from './pages/RelayPools.jsx';
 import RelayDrops from './pages/RelayDrops.jsx';
 import Review, { Success } from './pages/Review.jsx';
 import Claim from './pages/Claim.jsx';
+import OpenClaim from './pages/OpenClaim.jsx';
 import PayLink from './pages/PayLink.jsx';
 import Pay, { parsePayLink } from './pages/Pay.jsx';
 
@@ -411,6 +412,7 @@ function Landing({ enter }) {
             <a className="btn btn-ghost btn-lg" href="#features">Explore Features</a>
           </div>
           <p className="hero-tag">Prepare. Review. Relay.</p>
+          <p className="fine-print">Branded claim pages with your name, logo and banner. Listed or open first-come drops, powered by RelayPay.</p>
           <div className="hero-proof">
             <div className="hero-proof-item"><strong>148/148</strong><span>Contract tests passing</span></div>
             <div className="hero-proof-item"><strong>8/8</strong><span>Attacks refused onchain</span></div>
@@ -910,6 +912,10 @@ export default function App() {
     const m = window.location.hash.match(/^#claim\/(\d+)/);
     return m ? m[1] : null;
   }, []);
+  const openClaimMatch = useMemo(() => {
+    const m = window.location.hash.match(/^#openclaim\/(\d+)/);
+    return m ? m[1] : null;
+  }, []);
   const payLink = useMemo(() => parsePayLink(window.location.hash), []);
   const [inApp, setInApp] = useState(false);
   const [view, setView] = useState('dashboard');
@@ -920,6 +926,7 @@ export default function App() {
 
   if (payLink !== null) return <Pay link={payLink} />;
   if (claimMatch !== null) return <Claim dropId={claimMatch} />;
+  if (openClaimMatch !== null) return <OpenClaim dropId={openClaimMatch} />;
   if (!inApp) return <Landing enter={() => setInApp(true)} />;
 
   const go = (key) => { setView(key); setFlowState(null); setFlowClosing(false); setResult(null); };

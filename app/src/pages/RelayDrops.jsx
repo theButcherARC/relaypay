@@ -7,9 +7,9 @@ import { useAccount, usePublicClient, useWriteContract } from 'wagmi';
 import BatchEditor from '../components/BatchEditor.jsx';
 import StepIndicator from '../components/StepIndicator.jsx';
 import Accordion from '../components/Accordion.jsx';
-import { useDraft, validateBatch, parseCsvText, fmt, useNow, timeLeft, fmtDateTime } from '../lib.jsx';
-import { TOKEN_SYMBOL, RELAYPAY_ADDRESS, addressUrl } from '../config.js';
-import { relaypay, useDrops } from '../hooks.js';
+import { useDraft, validateBatch, parseCsvText, parseAmount, fmt, useNow, timeLeft, fmtDateTime } from '../lib.jsx';
+import { TOKEN_SYMBOL, RELAYPAY_ADDRESS, OPENDROPS_ADDRESS, addressUrl } from '../config.js';
+import { relaypay, opendrops, tusd8, useDrops } from '../hooks.js';
 
 export const DROP_THEMES = {
   teal: '#0d9488', ink: '#121820', violet: '#7c3aed', amber: '#d97706',
@@ -29,6 +29,8 @@ export const claimLinkFor = (id, custom) => {
   return s ? `${base}?${s}` : base;
 };
 
+export const openClaimLinkFor = (id, custom) => claimLinkFor(id, custom).replace('#claim/', '#openclaim/');
+
 const DROP_SAMPLE = `address,amount,label
 0x1111111111111111111111111111111111111111,250,Design invoice
 0x2222222222222222222222222222222222222222,175,Development
@@ -45,6 +47,11 @@ export default function RelayDrops({ startFlow }) {
 
   // Recipient list source: manual editor (default) or a CSV upload, parsed
   // with the same shared rules as the CSV Upload page.
+  const [dropType, setDropType] = useState('listed');
+  const [openAmount, setOpenAmount] = useState('0.01');
+  const [openMax, setOpenMax] = useState('20');
+  const [openBusy, setOpenBusy] = useState(false);
+  const [openLink, setOpenLink] = useState('');
   const [dropMode, setDropMode] = useState('manual');
   const [csvName, setCsvName] = useState('');
   const [csvParsed, setCsvParsed] = useState(null);
@@ -111,6 +118,24 @@ export default function RelayDrops({ startFlow }) {
     } catch { /* ignore */ }
   };
 
+  const createOpenDrop = async () => {
+    setError(''); setOpenBusy(true); setOpenLink('');
+    try {
+      const perClaim = parseAmount(openAmount);
+      const max = BigInt(parseInt(openMax, 10) || 0);
+      if (!perClaim || perClaim <= 0n || max <= 0n || !deadlineValid) throw new Error('Check amount, spots and deadline.');
+      const totalOpen = perClaim * max;
+      const approveHash = await writeContractAsync({ ...tusd8, functionName: 'approve', args: [OPENDROPS_ADDRESS, totalOpen] });
+      await publicClient.waitForTransactionReceipt({ hash: approveHash });
+      const hash = await writeContractAsync({ ...opendrops, functionName: 'createOpenDrop', args: [perClaim, max, BigInt(deadline)] });
+      const receipt = await publicClient.waitForTransactionReceipt({ hash });
+      const count = await publicClient.readContract({ ...opendrops, functionName: 'dropCount' });
+      setOpenLink(openClaimLinkFor(Number(count) - 1, custom));
+    } catch (e) {
+      setError(e?.shortMessage || e?.message || 'Open drop failed.');
+    } finally { setOpenBusy(false); }
+  };
+
   return (
     <>
       <div className="panel">
@@ -131,6 +156,52 @@ export default function RelayDrops({ startFlow }) {
           </div>
           <span className="status-pill"><Gift size={14} /> Escrow</span>
         </div>
+        <div className="seg-toggle" role="tablist" aria-label="Drop type">
+          <button type="button" role="tab" aria-selected={dropType === 'listed'} className={dropType === 'listed' ? 'active' : ''} onClick={() => setDropType('listed')}>Listed wallets</button>
+          <button type="button" role="tab" aria-selected={dropType === 'open'} className={dropType === 'open' ? 'active' : ''} onClick={() => setDropType('open')}>Open first-come</button>
+        </div>
+        {dropType === 'open' ? (
+          <div className="drop-custom">
+            <span className="form-summary-label">Open first-come drop, anyone can claim once per wallet</span>
+            <label className="field-label">Amount per claim ({TOKEN_SYMBOL})
+              <input type="text" inputMode="decimal" value={openAmount} onChange={(e) => setOpenAmount(e.target.value)} />
+            </label>
+            <label className="field-label">Max claimants (spots)
+              <input type="number" min="1" max="10000" value={openMax} onChange={(e) => setOpenMax(e.target.value)} />
+            </label>
+            <label className="field-label">Claim deadline
+              <input type="datetime-local" value={deadlineStr} onChange={(e) => setDeadlineStr(e.target.value)} />
+            </label>
+            <label className="field-label">Drop title
+              <input type="text" maxLength={60} placeholder="Community rewards, December" value={custom.title || ''} onChange={(e) => saveCustom({ ...custom, title: e.target.value })} />
+            </label>
+            <label className="field-label">From (giver name)
+              <input type="text" maxLength={40} placeholder="Your name or project" value={custom.from || ''} onChange={(e) => saveCustom({ ...custom, from: e.target.value })} />
+            </label>
+            <label className="field-label">Why this drop
+              <input type="text" maxLength={100} placeholder="December community rewards" value={custom.reason || ''} onChange={(e) => saveCustom({ ...custom, reason: e.target.value })} />
+            </label>
+            <label className="field-label">Your logo image link (https)
+              <input type="url" placeholder="https://your-site.com/logo.png" value={custom.logo || ''} onChange={(e) => saveCustom({ ...custom, logo: e.target.value })} />
+            </label>
+            <label className="field-label">Banner image link (optional, RelayPay banner by default)
+              <input type="url" placeholder="https://your-site.com/banner.jpg" value={custom.banner || ''} onChange={(e) => saveCustom({ ...custom, banner: e.target.value })} />
+            </label>
+            <p className="fine-print">Total locked in escrow: {openAmount || '0'} x {openMax || '0'} spots. Unclaimed returns after the deadline. Powered by RelayPay on Aevum Testnet.</p>
+            <button className="btn btn-primary" disabled={openBusy || !isConnected || !deadlineValid} onClick={createOpenDrop}>
+              {openBusy ? 'Creating open drop' : <>Create open drop <ArrowRight size={16} /></>}
+            </button>
+            {!isConnected && <p className="fine-print">Connect your wallet first.</p>}
+            {openLink && (
+              <div className="alert success" role="status">
+                Open drop live. Share this claim link:
+                <div className="mono" style={{ wordBreak: 'break-all' }}>{openLink}</div>
+                <button className="btn btn-outline btn-sm" onClick={() => navigator.clipboard.writeText(openLink)}>Copy link</button>
+              </div>
+            )}
+            {error && <div className="alert error" role="alert">{error}</div>}
+          </div>
+        ) : (
         <div className="form-split">
         <div className="form-main">
         <div className="seg-toggle" role="tablist" aria-label="How to build the recipient list">
@@ -260,6 +331,7 @@ export default function RelayDrops({ startFlow }) {
           </ul>
         </aside>
         </div>
+        )}
       </div>
 
       {isConnected && drops.length > 0 && (

@@ -1,10 +1,11 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useReadContract, useReadContracts, usePublicClient, useBlockNumber } from 'wagmi';
 import { parseAbiItem } from 'viem';
-import { RELAYPAY_ADDRESS, RELAYPOOLS_ADDRESS, TUSD8_ADDRESS, POOLS_DEPLOYED } from './config.js';
-import { RELAYPAY_ABI, RELAYPOOLS_ABI, ERC20_ABI } from './abi.js';
+import { RELAYPAY_ADDRESS, RELAYPOOLS_ADDRESS, OPENDROPS_ADDRESS, TUSD8_ADDRESS, POOLS_DEPLOYED } from './config.js';
+import { RELAYPAY_ABI, RELAYPOOLS_ABI, OPEN_DROPS_ABI, ERC20_ABI } from './abi.js';
 
 export const relaypay = { address: RELAYPAY_ADDRESS, abi: RELAYPAY_ABI };
+export const opendrops = { address: OPENDROPS_ADDRESS, abi: OPEN_DROPS_ABI };
 export const relaypools = { address: RELAYPOOLS_ADDRESS, abi: RELAYPOOLS_ABI };
 export const tusd8 = { address: TUSD8_ADDRESS, abi: ERC20_ABI };
 

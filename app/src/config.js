@@ -23,6 +23,8 @@ export const RELAYPAY_ADDRESS = '0x2E98ceB86D7601FD417D2937D1DcB543C12B7196';
 // RelayPools contract. Zero address until the deploy lands; the RelayPools
 // page shows a deployment notice while this is unset.
 export const RELAYPOOLS_ADDRESS = '0x01cF8C908eBC6b908E22bCb941eC008BE6D85B7e';
+// OpenDrops contract, open first-come-first-serve drops, deployed Dec 11 2026.
+export const OPENDROPS_ADDRESS = '0x985ea1Ca00457d82F499b4CDd00706F218448AeE';
 export const POOLS_DEPLOYED = RELAYPOOLS_ADDRESS !== '0x0000000000000000000000000000000000000000';
 
 // The RelayPay agent (runner) wallet. Prefilled in the schedule review so

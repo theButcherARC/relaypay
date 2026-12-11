@@ -1466,3 +1466,13 @@ export const RELAYPOOLS_ABI = [
   "anonymous": false
  }
 ];
+
+export const OPEN_DROPS_ABI = [
+  { type: 'function', name: 'createOpenDrop', stateMutability: 'nonpayable', inputs: [{ name: 'amountPerClaim', type: 'uint256' }, { name: 'maxClaimants', type: 'uint256' }, { name: 'claimDeadline', type: 'uint256' }], outputs: [{ name: 'id', type: 'uint256' }] },
+  { type: 'function', name: 'claim', stateMutability: 'nonpayable', inputs: [{ name: 'id', type: 'uint256' }], outputs: [] },
+  { type: 'function', name: 'reclaimUnclaimed', stateMutability: 'nonpayable', inputs: [{ name: 'id', type: 'uint256' }], outputs: [] },
+  { type: 'function', name: 'getOpenDrop', stateMutability: 'view', inputs: [{ name: 'id', type: 'uint256' }], outputs: [{ name: 'creator', type: 'address' }, { name: 'amountPerClaim', type: 'uint256' }, { name: 'maxClaimants', type: 'uint256' }, { name: 'claimedCount', type: 'uint256' }, { name: 'claimDeadline', type: 'uint256' }, { name: 'closed', type: 'bool' }] },
+  { type: 'function', name: 'hasClaimed', stateMutability: 'view', inputs: [{ name: '', type: 'uint256' }, { name: '', type: 'address' }], outputs: [{ name: '', type: 'bool' }] },
+  { type: 'function', name: 'dropCount', stateMutability: 'view', inputs: [], outputs: [{ name: '', type: 'uint256' }] },
+  { type: 'event', name: 'OpenDropCreated', inputs: [{ name: 'id', type: 'uint256', indexed: true }, { name: 'creator', type: 'address', indexed: true }, { name: 'amountPerClaim', type: 'uint256' }, { name: 'maxClaimants', type: 'uint256' }, { name: 'claimDeadline', type: 'uint256' }] },
+];
