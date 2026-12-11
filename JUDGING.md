@@ -1,6 +1,6 @@
 # RelayPay, judging evidence map
 
-**Measured numbers:** 148/148 Foundry tests passing. 2 contracts deployed
+**Measured numbers:** 148/148 Foundry tests passing. Attack run: 8 forbidden actions attempted against the live contract, 8 refused onchain, 0 succeeded ([PROOF.md](PROOF.md)). Soak run: 25/25 batch payments settled, median latency 5,846 ms. 2 contracts deployed
 and explorer-verified on Aevum Testnet (chain 44005). 8 app sections,
 every payment flow behind a Review screen. Agent payments bounded by
 onchain caps (per-batch, total, expiry) the agent cannot change. A full

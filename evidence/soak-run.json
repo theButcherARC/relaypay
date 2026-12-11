@@ -1,0 +1,297 @@
+{
+  "claim": "Repeated batch payments settle on Aevum Testnet at the measured success rate and latency below, every row a real transaction.",
+  "chain": "Aevum Testnet",
+  "chain_id": 44005,
+  "contract": "0x2E98ceB86D7601FD417D2937D1DcB543C12B7196",
+  "contract_explorer_url": "https://explorer-test.qday.info/address/0x2E98ceB86D7601FD417D2937D1DcB543C12B7196",
+  "owner": "0xa04C24A33Dd54cE8142319FEccDd9602C5D1AAaE",
+  "agent": "0xc8233b063b90AF45Ad0a6599206c0e9aef4958FB",
+  "mode": "batch",
+  "generated_at": "2026-12-10T21:25:16.570Z",
+  "caps_at_run": {
+    "agent": "0xc8233b063b90AF45Ad0a6599206c0e9aef4958FB",
+    "per_batch_cap": "1000000",
+    "total_cap": "1000000",
+    "spent": "0",
+    "valid_until": 1797447599,
+    "valid_until_iso": "2026-12-16T18:59:59.000Z",
+    "expired": false,
+    "agent_set": true
+  },
+  "parameters": {
+    "count": 25,
+    "amount_tusd8_per_batch": "0.001",
+    "recipient": "0xa04C24A33Dd54cE8142319FEccDd9602C5D1AAaE"
+  },
+  "wall_time_ms": 134492,
+  "summary": {
+    "attempted": 25,
+    "succeeded": 25,
+    "failed": 0,
+    "success_rate": 1,
+    "latency_ms": {
+      "min": 1879,
+      "median": 5846,
+      "p95": 6819,
+      "max": 6941
+    },
+    "total_gas_used": "1536100",
+    "total_moved_base_units": "25000"
+  },
+  "rows": [
+    {
+      "index": 0,
+      "status": "success",
+      "tx_hash": "0xda52df40f94caf2d8adc5f7a24e8300c443edca6724aa05fb86a9b752ba4ebd0",
+      "explorer_url": "https://explorer-test.qday.info/tx/0xda52df40f94caf2d8adc5f7a24e8300c443edca6724aa05fb86a9b752ba4ebd0",
+      "block": 5364848,
+      "gas_used": "61636",
+      "amount_base_units": "1000",
+      "latency_ms": 6455
+    },
+    {
+      "index": 1,
+      "status": "success",
+      "tx_hash": "0x0d7cd0088e58c8824f4ccb65ab0da9eed913fb067c561822c5219fa5a4e302b8",
+      "explorer_url": "https://explorer-test.qday.info/tx/0x0d7cd0088e58c8824f4ccb65ab0da9eed913fb067c561822c5219fa5a4e302b8",
+      "block": 5364855,
+      "gas_used": "61636",
+      "amount_base_units": "1000",
+      "latency_ms": 6732
+    },
+    {
+      "index": 2,
+      "status": "success",
+      "tx_hash": "0xb7e6c0180222d2bc607d15a2a66b45022c99fbb0d8ae51fa43162c1235bd32b6",
+      "explorer_url": "https://explorer-test.qday.info/tx/0xb7e6c0180222d2bc607d15a2a66b45022c99fbb0d8ae51fa43162c1235bd32b6",
+      "block": 5364860,
+      "gas_used": "61636",
+      "amount_base_units": "1000",
+      "latency_ms": 6329
+    },
+    {
+      "index": 3,
+      "status": "success",
+      "tx_hash": "0x72b9ad81984ebed1f00d3ce8236c3d1e7f7e665ff8f033f10a714fcfadbd1a26",
+      "explorer_url": "https://explorer-test.qday.info/tx/0x72b9ad81984ebed1f00d3ce8236c3d1e7f7e665ff8f033f10a714fcfadbd1a26",
+      "block": 5364865,
+      "gas_used": "61636",
+      "amount_base_units": "1000",
+      "latency_ms": 2567
+    },
+    {
+      "index": 4,
+      "status": "success",
+      "tx_hash": "0x21b9af2bf383498d1b1e56ebf8681fa17941a551ed3914829f3faa1a09e9cb83",
+      "explorer_url": "https://explorer-test.qday.info/tx/0x21b9af2bf383498d1b1e56ebf8681fa17941a551ed3914829f3faa1a09e9cb83",
+      "block": 5364867,
+      "gas_used": "61636",
+      "amount_base_units": "1000",
+      "latency_ms": 5838
+    },
+    {
+      "index": 5,
+      "status": "success",
+      "tx_hash": "0xeed799ab3fb3b7c81ebc801e913b7e1d63adcd4c7ac614cf0da1d66c1a4f053d",
+      "explorer_url": "https://explorer-test.qday.info/tx/0xeed799ab3fb3b7c81ebc801e913b7e1d63adcd4c7ac614cf0da1d66c1a4f053d",
+      "block": 5364873,
+      "gas_used": "61636",
+      "amount_base_units": "1000",
+      "latency_ms": 2484
+    },
+    {
+      "index": 6,
+      "status": "success",
+      "tx_hash": "0x3bab8d65066ea55635e7c7094ea0773ab97854329c9e21f0380ba4a565b9e164",
+      "explorer_url": "https://explorer-test.qday.info/tx/0x3bab8d65066ea55635e7c7094ea0773ab97854329c9e21f0380ba4a565b9e164",
+      "block": 5364875,
+      "gas_used": "61636",
+      "amount_base_units": "1000",
+      "latency_ms": 5789
+    },
+    {
+      "index": 7,
+      "status": "success",
+      "tx_hash": "0xd48773e235898e35b1607f640a0fbb80cb143c22d3a8710dc82d4791af8acca7",
+      "explorer_url": "https://explorer-test.qday.info/tx/0xd48773e235898e35b1607f640a0fbb80cb143c22d3a8710dc82d4791af8acca7",
+      "block": 5364881,
+      "gas_used": "61636",
+      "amount_base_units": "1000",
+      "latency_ms": 6941
+    },
+    {
+      "index": 8,
+      "status": "success",
+      "tx_hash": "0x26c06f7fe0a7cb658726f0d9664a552dd435119dc4f45c89cd07cd8b4d003397",
+      "explorer_url": "https://explorer-test.qday.info/tx/0x26c06f7fe0a7cb658726f0d9664a552dd435119dc4f45c89cd07cd8b4d003397",
+      "block": 5364887,
+      "gas_used": "61636",
+      "amount_base_units": "1000",
+      "latency_ms": 6694
+    },
+    {
+      "index": 9,
+      "status": "success",
+      "tx_hash": "0xe74942a7397b800f5daa31235ec994b06a7fc566bb308d49d0629954419cb590",
+      "explorer_url": "https://explorer-test.qday.info/tx/0xe74942a7397b800f5daa31235ec994b06a7fc566bb308d49d0629954419cb590",
+      "block": 5364894,
+      "gas_used": "61636",
+      "amount_base_units": "1000",
+      "latency_ms": 6819
+    },
+    {
+      "index": 10,
+      "status": "success",
+      "tx_hash": "0x650f160914864c71d12e8c51a4c154acd8de746597398eac395c0e4c6efd86c6",
+      "explorer_url": "https://explorer-test.qday.info/tx/0x650f160914864c71d12e8c51a4c154acd8de746597398eac395c0e4c6efd86c6",
+      "block": 5364900,
+      "gas_used": "61636",
+      "amount_base_units": "1000",
+      "latency_ms": 6652
+    },
+    {
+      "index": 11,
+      "status": "success",
+      "tx_hash": "0xaaabaedf354a9746005de2767eb0f203392f357deb1cab18e99f76f5e7b84c81",
+      "explorer_url": "https://explorer-test.qday.info/tx/0xaaabaedf354a9746005de2767eb0f203392f357deb1cab18e99f76f5e7b84c81",
+      "block": 5364906,
+      "gas_used": "61636",
+      "amount_base_units": "1000",
+      "latency_ms": 2593
+    },
+    {
+      "index": 12,
+      "status": "success",
+      "tx_hash": "0x58eced111d4b12968d22062e9800d0480cd95b3c0409c6285f98c133974a9025",
+      "explorer_url": "https://explorer-test.qday.info/tx/0x58eced111d4b12968d22062e9800d0480cd95b3c0409c6285f98c133974a9025",
+      "block": 5364908,
+      "gas_used": "61636",
+      "amount_base_units": "1000",
+      "latency_ms": 5863
+    },
+    {
+      "index": 13,
+      "status": "success",
+      "tx_hash": "0xb3e8bebce2b2266b1aa9ddc3bc2a76353035c47f36315ede81a70a4b93bb260d",
+      "explorer_url": "https://explorer-test.qday.info/tx/0xb3e8bebce2b2266b1aa9ddc3bc2a76353035c47f36315ede81a70a4b93bb260d",
+      "block": 5364914,
+      "gas_used": "61636",
+      "amount_base_units": "1000",
+      "latency_ms": 2714
+    },
+    {
+      "index": 14,
+      "status": "success",
+      "tx_hash": "0xb9b366eee34fb8c563179b8ead522a654d5cb8981149371a6c43dc3bae17b087",
+      "explorer_url": "https://explorer-test.qday.info/tx/0xb9b366eee34fb8c563179b8ead522a654d5cb8981149371a6c43dc3bae17b087",
+      "block": 5364916,
+      "gas_used": "61636",
+      "amount_base_units": "1000",
+      "latency_ms": 5885
+    },
+    {
+      "index": 15,
+      "status": "success",
+      "tx_hash": "0xcf23dbe1d516715b7afc7459f0b3268ab8481f3b70b034aed924aff2050cb6bb",
+      "explorer_url": "https://explorer-test.qday.info/tx/0xcf23dbe1d516715b7afc7459f0b3268ab8481f3b70b034aed924aff2050cb6bb",
+      "block": 5364923,
+      "gas_used": "61636",
+      "amount_base_units": "1000",
+      "latency_ms": 6763
+    },
+    {
+      "index": 16,
+      "status": "success",
+      "tx_hash": "0xbc1357a29d0662107947123873b9f41b7fe3facf2579efa82977b78db41d55f8",
+      "explorer_url": "https://explorer-test.qday.info/tx/0xbc1357a29d0662107947123873b9f41b7fe3facf2579efa82977b78db41d55f8",
+      "block": 5364929,
+      "gas_used": "61636",
+      "amount_base_units": "1000",
+      "latency_ms": 6690
+    },
+    {
+      "index": 17,
+      "status": "success",
+      "tx_hash": "0xe643a7d2b55bf45abc40b44401f5e3e517c537bd404fb33392e65fb7fc4701da",
+      "explorer_url": "https://explorer-test.qday.info/tx/0xe643a7d2b55bf45abc40b44401f5e3e517c537bd404fb33392e65fb7fc4701da",
+      "block": 5364935,
+      "gas_used": "61636",
+      "amount_base_units": "1000",
+      "latency_ms": 2730
+    },
+    {
+      "index": 18,
+      "status": "success",
+      "tx_hash": "0x3d8948815de0e7d4f456c35c511cfd662615d7cee8491be9d07f53255e22424c",
+      "explorer_url": "https://explorer-test.qday.info/tx/0x3d8948815de0e7d4f456c35c511cfd662615d7cee8491be9d07f53255e22424c",
+      "block": 5364937,
+      "gas_used": "61636",
+      "amount_base_units": "1000",
+      "latency_ms": 5846
+    },
+    {
+      "index": 19,
+      "status": "success",
+      "tx_hash": "0x9a88eebc468898d9ea187c575107974bdaa5f83dd3ad3dd9efe4daa31210170a",
+      "explorer_url": "https://explorer-test.qday.info/tx/0x9a88eebc468898d9ea187c575107974bdaa5f83dd3ad3dd9efe4daa31210170a",
+      "block": 5364943,
+      "gas_used": "61636",
+      "amount_base_units": "1000",
+      "latency_ms": 2594
+    },
+    {
+      "index": 20,
+      "status": "success",
+      "tx_hash": "0xb620bf0a6b5f00a98dc993ead3e4d0810832ce6201941693827a8bc8f83e757c",
+      "explorer_url": "https://explorer-test.qday.info/tx/0xb620bf0a6b5f00a98dc993ead3e4d0810832ce6201941693827a8bc8f83e757c",
+      "block": 5364945,
+      "gas_used": "61636",
+      "amount_base_units": "1000",
+      "latency_ms": 1879
+    },
+    {
+      "index": 21,
+      "status": "success",
+      "tx_hash": "0x149ec8e4f0d0922d1f76b815443002e077209896d365325d579f9082f1ffb411",
+      "explorer_url": "https://explorer-test.qday.info/tx/0x149ec8e4f0d0922d1f76b815443002e077209896d365325d579f9082f1ffb411",
+      "block": 5364947,
+      "gas_used": "61636",
+      "amount_base_units": "1000",
+      "latency_ms": 5820
+    },
+    {
+      "index": 22,
+      "status": "success",
+      "tx_hash": "0x384b98170028ca6406cac838836141141196c857a827f870e90a8a0329253490",
+      "explorer_url": "https://explorer-test.qday.info/tx/0x384b98170028ca6406cac838836141141196c857a827f870e90a8a0329253490",
+      "block": 5364953,
+      "gas_used": "61636",
+      "amount_base_units": "1000",
+      "latency_ms": 6351
+    },
+    {
+      "index": 23,
+      "status": "success",
+      "tx_hash": "0x122f4024ea1b4f266811a61d65361b692b6e7c7d19fd58dff17f57961aa2cb60",
+      "explorer_url": "https://explorer-test.qday.info/tx/0x122f4024ea1b4f266811a61d65361b692b6e7c7d19fd58dff17f57961aa2cb60",
+      "block": 5364959,
+      "gas_used": "61636",
+      "amount_base_units": "1000",
+      "latency_ms": 2714
+    },
+    {
+      "index": 24,
+      "status": "success",
+      "tx_hash": "0xebfc02654672a2c2be33f5b6b927342533c07c3a4a2f94026c0de99cb19e5251",
+      "explorer_url": "https://explorer-test.qday.info/tx/0xebfc02654672a2c2be33f5b6b927342533c07c3a4a2f94026c0de99cb19e5251",
+      "block": 5364961,
+      "gas_used": "56836",
+      "amount_base_units": "1000",
+      "latency_ms": 5835
+    }
+  ],
+  "how_to_verify": [
+    "Open any row explorer_url: BatchPaid or BatchScheduleExecuted event, status Success.",
+    "Re-run: node runner/soak-run.js"
+  ]
+}

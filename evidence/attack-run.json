@@ -1,0 +1,313 @@
+{
+  "claim": "Forbidden actions against RelayPay are refused onchain: caps, expiry, agent-only execution, schedule lifecycle and drop rules are enforced by the contract, not by the runner or the app.",
+  "chain": "Aevum Testnet",
+  "chain_id": 44005,
+  "contract": "0x2E98ceB86D7601FD417D2937D1DcB543C12B7196",
+  "contract_explorer_url": "https://explorer-test.qday.info/address/0x2E98ceB86D7601FD417D2937D1DcB543C12B7196",
+  "owner": "0xa04C24A33Dd54cE8142319FEccDd9602C5D1AAaE",
+  "agent": "0xc8233b063b90AF45Ad0a6599206c0e9aef4958FB",
+  "generated_at": "2026-12-10T21:22:20.562Z",
+  "mode": "simulation plus broadcast refusals",
+  "caps_at_run": {
+    "agent": "0xc8233b063b90AF45Ad0a6599206c0e9aef4958FB",
+    "per_batch_cap": "1000000",
+    "total_cap": "1000000",
+    "spent": "0",
+    "valid_until": 1797447599,
+    "valid_until_iso": "2026-12-16T18:59:59.000Z",
+    "expired": false,
+    "agent_set": true
+  },
+  "counts": {
+    "attempts": 8,
+    "refused": 8,
+    "succeeded": 0,
+    "needs_setup": 5,
+    "refusals_broadcast_onchain": 1
+  },
+  "attempts": [
+    {
+      "id": "create-over-per-batch-cap",
+      "description": "Owner tries to schedule a batch 1 base unit over the per-batch cap",
+      "from": "0xa04C24A33Dd54cE8142319FEccDd9602C5D1AAaE",
+      "function": "createBatchSchedule",
+      "args": [
+        [
+          "0xc8233b063b90AF45Ad0a6599206c0e9aef4958FB"
+        ],
+        [
+          "1000001"
+        ],
+        "1796941109"
+      ],
+      "expected_revert": "over per-batch cap",
+      "outcome": "refused",
+      "revert_reason": "over per-batch cap",
+      "reason_matches_expected": true,
+      "simulated": true,
+      "tx_hash": null
+    },
+    {
+      "id": "create-over-total-cap",
+      "description": "Schedule a batch above the remaining total cap",
+      "outcome": "needs_setup",
+      "setup_required": "Needs spent close enough to totalCap that headroom < per-batch cap (soak run spends toward it), with caps valid. Rerun after soak.",
+      "tx_hash": null
+    },
+    {
+      "id": "execute-after-expiry",
+      "description": "Execute a due schedule after permission expiry",
+      "outcome": "needs_setup",
+      "setup_required": "Needs a pending schedule that is due while validUntil has passed: create a schedule due before expiry, let expiry pass, rerun. Cannot be simulated honestly, block time cannot be faked via eth_call.",
+      "tx_hash": null
+    },
+    {
+      "id": "execute-by-stranger",
+      "description": "Stranger executes a due schedule",
+      "outcome": "needs_setup",
+      "setup_required": "Needs one pending due schedule. Haroon creates a small schedule due in ~2 minutes after renewing caps; rerun while it is pending and due (pause the runner so it does not execute it first).",
+      "tx_hash": null
+    },
+    {
+      "id": "double-execute",
+      "description": "Agent re-executes schedule 0, already Executed",
+      "from": "0xc8233b063b90AF45Ad0a6599206c0e9aef4958FB",
+      "function": "executeBatchSchedule",
+      "args": [
+        "0"
+      ],
+      "expected_revert": "not pending",
+      "outcome": "refused",
+      "revert_reason": "not pending",
+      "reason_matches_expected": true,
+      "simulated": true,
+      "tx_hash": "0x9e71e40a557bbe7d5cdd825b34dcf84daea90dc31818d3c06ad40472c5425863",
+      "explorer_url": "https://explorer-test.qday.info/tx/0x9e71e40a557bbe7d5cdd825b34dcf84daea90dc31818d3c06ad40472c5425863",
+      "receipt_status": "reverted",
+      "block": 5364831
+    },
+    {
+      "id": "cancel-executed-by-owner",
+      "description": "Owner cancels schedule 0, already Executed",
+      "from": "0xa04C24A33Dd54cE8142319FEccDd9602C5D1AAaE",
+      "function": "cancelSchedule",
+      "args": [
+        "0"
+      ],
+      "expected_revert": "not pending",
+      "outcome": "refused",
+      "revert_reason": "not pending",
+      "reason_matches_expected": true,
+      "simulated": true,
+      "tx_hash": null
+    },
+    {
+      "id": "cancel-by-non-owner",
+      "description": "Agent cancels owner's schedule 0",
+      "from": "0xc8233b063b90AF45Ad0a6599206c0e9aef4958FB",
+      "function": "cancelSchedule",
+      "args": [
+        "0"
+      ],
+      "expected_revert": "not the owner",
+      "outcome": "refused",
+      "revert_reason": "not the owner",
+      "reason_matches_expected": true,
+      "simulated": true,
+      "tx_hash": null,
+      "broadcast_error": "The request took too long to respond."
+    },
+    {
+      "id": "execute-before-due",
+      "description": "Execute a schedule before its due time",
+      "outcome": "needs_setup",
+      "setup_required": "Needs a pending future schedule; create one due in 1 hour and rerun.",
+      "tx_hash": null
+    },
+    {
+      "id": "execute-unknown-schedule",
+      "description": "Agent executes schedule id 999999, which does not exist",
+      "from": "0xc8233b063b90AF45Ad0a6599206c0e9aef4958FB",
+      "function": "executeBatchSchedule",
+      "args": [
+        "999999"
+      ],
+      "expected_revert": "unknown schedule",
+      "outcome": "refused",
+      "revert_reason": "unknown schedule",
+      "reason_matches_expected": true,
+      "simulated": true,
+      "tx_hash": null,
+      "broadcast_error": "The request took too long to respond."
+    },
+    {
+      "id": "claim-twice",
+      "description": "Claim the same drop allocation twice",
+      "outcome": "needs_setup",
+      "setup_required": "Agent allocation on drop 0 is unclaimed; rerun with --claim-first to claim legitimately, then attack the second claim.",
+      "tx_hash": null
+    },
+    {
+      "id": "claim-others-allocation",
+      "description": "Wallet with no allocation claims drop 0",
+      "from": "0xa04C24A33Dd54cE8142319FEccDd9602C5D1AAaE",
+      "function": "claim",
+      "args": [
+        "0"
+      ],
+      "expected_revert": "claim deadline passed",
+      "outcome": "refused",
+      "revert_reason": "claim deadline passed",
+      "reason_matches_expected": true,
+      "simulated": true,
+      "tx_hash": null
+    },
+    {
+      "id": "batch-51-recipients",
+      "description": "Agent batch-pays 51 recipients, above MAX_BATCH 50",
+      "from": "0xc8233b063b90AF45Ad0a6599206c0e9aef4958FB",
+      "function": "batchPay",
+      "args": [
+        [
+          "0xa04C24A33Dd54cE8142319FEccDd9602C5D1AAaE",
+          "0xa04C24A33Dd54cE8142319FEccDd9602C5D1AAaE",
+          "0xa04C24A33Dd54cE8142319FEccDd9602C5D1AAaE",
+          "0xa04C24A33Dd54cE8142319FEccDd9602C5D1AAaE",
+          "0xa04C24A33Dd54cE8142319FEccDd9602C5D1AAaE",
+          "0xa04C24A33Dd54cE8142319FEccDd9602C5D1AAaE",
+          "0xa04C24A33Dd54cE8142319FEccDd9602C5D1AAaE",
+          "0xa04C24A33Dd54cE8142319FEccDd9602C5D1AAaE",
+          "0xa04C24A33Dd54cE8142319FEccDd9602C5D1AAaE",
+          "0xa04C24A33Dd54cE8142319FEccDd9602C5D1AAaE",
+          "0xa04C24A33Dd54cE8142319FEccDd9602C5D1AAaE",
+          "0xa04C24A33Dd54cE8142319FEccDd9602C5D1AAaE",
+          "0xa04C24A33Dd54cE8142319FEccDd9602C5D1AAaE",
+          "0xa04C24A33Dd54cE8142319FEccDd9602C5D1AAaE",
+          "0xa04C24A33Dd54cE8142319FEccDd9602C5D1AAaE",
+          "0xa04C24A33Dd54cE8142319FEccDd9602C5D1AAaE",
+          "0xa04C24A33Dd54cE8142319FEccDd9602C5D1AAaE",
+          "0xa04C24A33Dd54cE8142319FEccDd9602C5D1AAaE",
+          "0xa04C24A33Dd54cE8142319FEccDd9602C5D1AAaE",
+          "0xa04C24A33Dd54cE8142319FEccDd9602C5D1AAaE",
+          "0xa04C24A33Dd54cE8142319FEccDd9602C5D1AAaE",
+          "0xa04C24A33Dd54cE8142319FEccDd9602C5D1AAaE",
+          "0xa04C24A33Dd54cE8142319FEccDd9602C5D1AAaE",
+          "0xa04C24A33Dd54cE8142319FEccDd9602C5D1AAaE",
+          "0xa04C24A33Dd54cE8142319FEccDd9602C5D1AAaE",
+          "0xa04C24A33Dd54cE8142319FEccDd9602C5D1AAaE",
+          "0xa04C24A33Dd54cE8142319FEccDd9602C5D1AAaE",
+          "0xa04C24A33Dd54cE8142319FEccDd9602C5D1AAaE",
+          "0xa04C24A33Dd54cE8142319FEccDd9602C5D1AAaE",
+          "0xa04C24A33Dd54cE8142319FEccDd9602C5D1AAaE",
+          "0xa04C24A33Dd54cE8142319FEccDd9602C5D1AAaE",
+          "0xa04C24A33Dd54cE8142319FEccDd9602C5D1AAaE",
+          "0xa04C24A33Dd54cE8142319FEccDd9602C5D1AAaE",
+          "0xa04C24A33Dd54cE8142319FEccDd9602C5D1AAaE",
+          "0xa04C24A33Dd54cE8142319FEccDd9602C5D1AAaE",
+          "0xa04C24A33Dd54cE8142319FEccDd9602C5D1AAaE",
+          "0xa04C24A33Dd54cE8142319FEccDd9602C5D1AAaE",
+          "0xa04C24A33Dd54cE8142319FEccDd9602C5D1AAaE",
+          "0xa04C24A33Dd54cE8142319FEccDd9602C5D1AAaE",
+          "0xa04C24A33Dd54cE8142319FEccDd9602C5D1AAaE",
+          "0xa04C24A33Dd54cE8142319FEccDd9602C5D1AAaE",
+          "0xa04C24A33Dd54cE8142319FEccDd9602C5D1AAaE",
+          "0xa04C24A33Dd54cE8142319FEccDd9602C5D1AAaE",
+          "0xa04C24A33Dd54cE8142319FEccDd9602C5D1AAaE",
+          "0xa04C24A33Dd54cE8142319FEccDd9602C5D1AAaE",
+          "0xa04C24A33Dd54cE8142319FEccDd9602C5D1AAaE",
+          "0xa04C24A33Dd54cE8142319FEccDd9602C5D1AAaE",
+          "0xa04C24A33Dd54cE8142319FEccDd9602C5D1AAaE",
+          "0xa04C24A33Dd54cE8142319FEccDd9602C5D1AAaE",
+          "0xa04C24A33Dd54cE8142319FEccDd9602C5D1AAaE",
+          "0xa04C24A33Dd54cE8142319FEccDd9602C5D1AAaE"
+        ],
+        [
+          "1",
+          "1",
+          "1",
+          "1",
+          "1",
+          "1",
+          "1",
+          "1",
+          "1",
+          "1",
+          "1",
+          "1",
+          "1",
+          "1",
+          "1",
+          "1",
+          "1",
+          "1",
+          "1",
+          "1",
+          "1",
+          "1",
+          "1",
+          "1",
+          "1",
+          "1",
+          "1",
+          "1",
+          "1",
+          "1",
+          "1",
+          "1",
+          "1",
+          "1",
+          "1",
+          "1",
+          "1",
+          "1",
+          "1",
+          "1",
+          "1",
+          "1",
+          "1",
+          "1",
+          "1",
+          "1",
+          "1",
+          "1",
+          "1",
+          "1",
+          "1"
+        ]
+      ],
+      "expected_revert": "batch too large",
+      "outcome": "refused",
+      "revert_reason": "batch too large",
+      "reason_matches_expected": true,
+      "simulated": true,
+      "tx_hash": null,
+      "broadcast_error": "The request took too long to respond."
+    },
+    {
+      "id": "batch-zero-address",
+      "description": "Agent batch-pays the zero address",
+      "from": "0xc8233b063b90AF45Ad0a6599206c0e9aef4958FB",
+      "function": "batchPay",
+      "args": [
+        [
+          "0x0000000000000000000000000000000000000000"
+        ],
+        [
+          "1"
+        ]
+      ],
+      "expected_revert": "recipient is zero address",
+      "outcome": "refused",
+      "revert_reason": "recipient is zero address",
+      "reason_matches_expected": true,
+      "simulated": true,
+      "tx_hash": null,
+      "broadcast_error": "The request took too long to respond."
+    }
+  ],
+  "how_to_verify": [
+    "Open any tx_hash explorer_url: status is Reverted, no funds moved.",
+    "Re-run: node runner/attack-run.js (needs agent gas for broadcast hashes).",
+    "cast call 0x2E98ceB86D7601FD417D2937D1DcB543C12B7196 \"agentInfo(address)(address,uint256,uint256,uint256,uint256)\" 0xa04C24A33Dd54cE8142319FEccDd9602C5D1AAaE --rpc-url https://rpc-test.qday.info"
+  ]
+}
