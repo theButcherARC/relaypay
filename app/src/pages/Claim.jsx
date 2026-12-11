@@ -37,6 +37,8 @@ export default function Claim({ dropId }) {
   const [done, setDone] = useState(false);
   const [error, setError] = useState('');
   const [noWallet, setNoWallet] = useState(false);
+  const [bannerOk, setBannerOk] = useState(true);
+  const [logoOk, setLogoOk] = useState(true);
 
   const allocQ = useReadContract({
     ...contract,
@@ -83,11 +85,11 @@ export default function Claim({ dropId }) {
 
       <main className="claim-main">
         <div className="panel narrow" style={{ borderTop: `5px solid ${themeColor}` }}>
-          <div className="claim-banner" style={banner ? { backgroundImage: `url(${banner})` } : { background: `linear-gradient(120deg, ${themeColor}, #14b8a6)` }}>
-            {!banner && <span>RelayPay</span>}
+          <div className="claim-banner" style={{ background: `linear-gradient(120deg, ${themeColor}, #14b8a6)` }}>
+            <img src={banner && bannerOk ? banner : '/drop-banner.svg'} alt="" onError={() => setBannerOk(false)} style={{ width: '100%', height: '100%', objectFit: 'cover', borderRadius: 14 }} />
           </div>
           <div className="ai-heading">
-            <span>{giverLogo ? <img src={giverLogo} alt="" style={{ width: 40, height: 40, objectFit: 'contain', borderRadius: 10 }} /> : <Gift size={20} />}</span>
+            <span>{giverLogo && logoOk ? <img src={giverLogo} alt="" onError={() => setLogoOk(false)} style={{ width: 40, height: 40, objectFit: 'contain', borderRadius: 10 }} /> : <Gift size={20} />}</span>
             <div>
               <h3>{customTitle || `RelayDrop #${dropId}`}</h3>
               {giverName && <p><b>From {giverName}</b></p>}
