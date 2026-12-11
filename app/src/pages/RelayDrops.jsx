@@ -21,6 +21,9 @@ export const claimLinkFor = (id, custom) => {
   if (custom.title) q.set('t', custom.title.slice(0, 60));
   if (custom.message) q.set('m', custom.message.slice(0, 140));
   if (custom.theme && custom.theme !== 'teal') q.set('theme', custom.theme);
+  if (custom.from) q.set('f', custom.from.slice(0, 40));
+  if (custom.reason) q.set('r', custom.reason.slice(0, 100));
+  if (custom.logo && /^https:\/\//.test(custom.logo)) q.set('logo', custom.logo.slice(0, 200));
   const s = q.toString();
   return s ? `${base}?${s}` : base;
 };
@@ -193,6 +196,15 @@ export default function RelayDrops({ startFlow }) {
           <label className="field-label">Message for claimers
             <input type="text" maxLength={140} placeholder="Thanks for building with us. Claim your share before the deadline." value={custom.message || ''} onChange={(e) => saveCustom({ ...custom, message: e.target.value })} />
           </label>
+          <label className="field-label">From (giver name)
+            <input type="text" maxLength={40} placeholder="Your name or project" value={custom.from || ''} onChange={(e) => saveCustom({ ...custom, from: e.target.value })} />
+          </label>
+          <label className="field-label">Why this drop
+            <input type="text" maxLength={100} placeholder="December community rewards for active builders" value={custom.reason || ''} onChange={(e) => saveCustom({ ...custom, reason: e.target.value })} />
+          </label>
+          <label className="field-label">Your logo image link (https)
+            <input type="url" placeholder="https://your-site.com/logo.png" value={custom.logo || ''} onChange={(e) => saveCustom({ ...custom, logo: e.target.value })} />
+          </label>
           <div className="theme-row" role="radiogroup" aria-label="Claim page theme">
             {Object.entries(DROP_THEMES).map(([name, color]) => (
               <button key={name} type="button" role="radio" aria-checked={(custom.theme || 'teal') === name}
@@ -203,8 +215,12 @@ export default function RelayDrops({ startFlow }) {
             <span className="fine-print">Theme: {custom.theme || 'teal'}. Title, message and theme travel inside the claim link.</span>
           </div>
           <div className="drop-preview" style={{ borderTop: `4px solid ${DROP_THEMES[custom.theme || 'teal']}` }}>
+            {custom.logo && /^https:\/\//.test(custom.logo) && <img src={custom.logo} alt="" style={{ width: 44, height: 44, objectFit: 'contain', borderRadius: 10 }} />}
             <b>{custom.title || 'RelayDrop'}</b>
+            {custom.from && <span>From {custom.from}</span>}
             <span>{custom.message || 'Funds for this drop are locked in escrow. Listed wallets claim their own share.'}</span>
+            {custom.reason && <span>Why: {custom.reason}</span>}
+            <span className="fine-print">Powered by RelayPay on Aevum Testnet</span>
           </div>
         </div>
         <div className="batch-actions">

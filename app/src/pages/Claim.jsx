@@ -17,6 +17,9 @@ export default function Claim({ dropId }) {
   const customMessage = (params.get('m') || '').slice(0, 140);
   const themeColors = { teal: '#0d9488', ink: '#121820', violet: '#7c3aed', amber: '#d97706' };
   const themeColor = themeColors[params.get('theme')] || themeColors.teal;
+  const giverName = (params.get('f') || '').slice(0, 40);
+  const reason = (params.get('r') || '').slice(0, 100);
+  const giverLogo = /^https:\/\//.test(params.get('logo') || '') ? params.get('logo').slice(0, 200) : '';
   const { address, isConnected } = useAccount();
   const chainId = useChainId();
   const { connect } = useConnect();
@@ -76,10 +79,12 @@ export default function Claim({ dropId }) {
       <main className="claim-main">
         <div className="panel narrow" style={{ borderTop: `5px solid ${themeColor}` }}>
           <div className="ai-heading">
-            <span><Gift size={20} /></span>
+            <span>{giverLogo ? <img src={giverLogo} alt="" style={{ width: 40, height: 40, objectFit: 'contain', borderRadius: 10 }} /> : <Gift size={20} />}</span>
             <div>
               <h3>{customTitle || `RelayDrop #${dropId}`}</h3>
+              {giverName && <p><b>From {giverName}</b></p>}
               <p>{customMessage || 'Funds for this drop are locked in the RelayPay contract escrow on Aevum Testnet.'}</p>
+              {reason && <p>Why: {reason}</p>}
             </div>
           </div>
 
@@ -136,7 +141,7 @@ export default function Claim({ dropId }) {
             </>
           )}
         </div>
-        <p className="fine-print center">RelayPay on Aevum Testnet (chain {CHAIN_ID}). Testnet funds have no real value.</p>
+        <p className="fine-print center">Powered by RelayPay on Aevum Testnet (chain {CHAIN_ID}). Testnet funds have no real value.</p>
       </main>
     </div>
   );
