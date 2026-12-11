@@ -12,6 +12,11 @@ import { fmt, short, useNow, timeLeft, fmtDateTime } from '../lib.jsx';
 // drop, the total, the recipient count, your own allocation and the deadline,
 // all read live from the contract. Only then does it offer the Claim button.
 export default function Claim({ dropId }) {
+  const params = new URLSearchParams(window.location.hash.split('?')[1] || '');
+  const customTitle = (params.get('t') || '').slice(0, 60);
+  const customMessage = (params.get('m') || '').slice(0, 140);
+  const themeColors = { teal: '#0d9488', ink: '#121820', violet: '#7c3aed', amber: '#d97706' };
+  const themeColor = themeColors[params.get('theme')] || themeColors.teal;
   const { address, isConnected } = useAccount();
   const chainId = useChainId();
   const { connect } = useConnect();
@@ -69,12 +74,12 @@ export default function Claim({ dropId }) {
       </header>
 
       <main className="claim-main">
-        <div className="panel narrow">
+        <div className="panel narrow" style={{ borderTop: `5px solid ${themeColor}` }}>
           <div className="ai-heading">
             <span><Gift size={20} /></span>
             <div>
-              <h3>RelayDrop #{dropId}</h3>
-              <p>Funds for this drop are locked in the RelayPay contract escrow on Aevum Testnet.</p>
+              <h3>{customTitle || `RelayDrop #${dropId}`}</h3>
+              <p>{customMessage || 'Funds for this drop are locked in the RelayPay contract escrow on Aevum Testnet.'}</p>
             </div>
           </div>
 

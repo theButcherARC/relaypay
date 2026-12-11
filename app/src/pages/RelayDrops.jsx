@@ -11,7 +11,19 @@ import { useDraft, validateBatch, parseCsvText, fmt, useNow, timeLeft, fmtDateTi
 import { TOKEN_SYMBOL, RELAYPAY_ADDRESS, addressUrl } from '../config.js';
 import { relaypay, useDrops } from '../hooks.js';
 
-export const claimLinkFor = (id) => `${window.location.origin}${window.location.pathname}#claim/${id}`;
+export const DROP_THEMES = {
+  teal: '#0d9488', ink: '#121820', violet: '#7c3aed', amber: '#d97706',
+};
+export const claimLinkFor = (id, custom) => {
+  const base = `${window.location.origin}${window.location.pathname}#claim/${id}`;
+  if (!custom) return base;
+  const q = new URLSearchParams();
+  if (custom.title) q.set('t', custom.title.slice(0, 60));
+  if (custom.message) q.set('m', custom.message.slice(0, 140));
+  if (custom.theme && custom.theme !== 'teal') q.set('theme', custom.theme);
+  const s = q.toString();
+  return s ? `${base}?${s}` : base;
+};
 
 const DROP_SAMPLE = `address,amount,label
 0x1111111111111111111111111111111111111111,250,Design invoice
@@ -33,6 +45,10 @@ export default function RelayDrops({ startFlow }) {
   const [csvName, setCsvName] = useState('');
   const [csvParsed, setCsvParsed] = useState(null);
   const [csvDrag, setCsvDrag] = useState(false);
+  const [custom, setCustom] = useState(() => {
+    try { return JSON.parse(localStorage.getItem('relaypay-drop-custom') || '{}'); } catch { return {}; }
+  });
+  const saveCustom = (next) => { setCustom(next); try { localStorage.setItem('relaypay-drop-custom', JSON.stringify(next)); } catch {} };
   const csvValidation = useMemo(() => (csvParsed ? validateBatch(csvParsed.rows) : null), [csvParsed]);
 
   const onCsvFile = (file) => {
@@ -85,7 +101,7 @@ export default function RelayDrops({ startFlow }) {
 
   const copyLink = async (id) => {
     try {
-      await navigator.clipboard.writeText(claimLinkFor(id));
+      await navigator.clipboard.writeText(claimLinkFor(id, custom));
       setCopiedId(id);
       setTimeout(() => setCopiedId(null), 2000);
     } catch { /* ignore */ }
@@ -168,6 +184,28 @@ export default function RelayDrops({ startFlow }) {
               )}
             </div>
           )}
+        </div>
+        <div className="drop-custom">
+          <span className="form-summary-label">Claim page customization</span>
+          <label className="field-label">Drop title
+            <input type="text" maxLength={60} placeholder="Community rewards, December" value={custom.title || ''} onChange={(e) => saveCustom({ ...custom, title: e.target.value })} />
+          </label>
+          <label className="field-label">Message for claimers
+            <input type="text" maxLength={140} placeholder="Thanks for building with us. Claim your share before the deadline." value={custom.message || ''} onChange={(e) => saveCustom({ ...custom, message: e.target.value })} />
+          </label>
+          <div className="theme-row" role="radiogroup" aria-label="Claim page theme">
+            {Object.entries(DROP_THEMES).map(([name, color]) => (
+              <button key={name} type="button" role="radio" aria-checked={(custom.theme || 'teal') === name}
+                className={`theme-swatch ${(custom.theme || 'teal') === name ? 'active' : ''}`}
+                style={{ background: color }} title={name}
+                onClick={() => saveCustom({ ...custom, theme: name })} />
+            ))}
+            <span className="fine-print">Theme: {custom.theme || 'teal'}. Title, message and theme travel inside the claim link.</span>
+          </div>
+          <div className="drop-preview" style={{ borderTop: `4px solid ${DROP_THEMES[custom.theme || 'teal']}` }}>
+            <b>{custom.title || 'RelayDrop'}</b>
+            <span>{custom.message || 'Funds for this drop are locked in escrow. Listed wallets claim their own share.'}</span>
+          </div>
         </div>
         <div className="batch-actions">
           <label className="field-label">Claim deadline

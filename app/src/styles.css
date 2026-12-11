@@ -1029,6 +1029,12 @@ textarea { resize: vertical; min-height: 96px; line-height: 1.5; }
 .claim-main { max-width: 620px; margin: 0 auto; }
 .claim-main .panel { box-shadow: 0 18px 50px rgba(18,24,32,0.08); }
 .claim-amount { font-size: 30px; font-weight: 600; letter-spacing: -0.02em; }
+.drop-custom { display: grid; gap: 12px; margin: 20px 0; padding: 18px; border: 1px solid var(--border, #e2ecea); border-radius: 16px; background: rgba(255,255,255,0.6); }
+.theme-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.theme-swatch { width: 30px; height: 30px; border-radius: 50%; border: 2px solid transparent; cursor: pointer; }
+.theme-swatch.active { border-color: #fff; outline: 2px solid var(--ink, #121820); }
+.drop-preview { display: grid; gap: 4px; padding: 14px 16px; border: 1px solid var(--border, #e2ecea); border-radius: 12px; background: #fff; }
+.drop-preview span { font-size: 13px; color: var(--muted, #5b6b68); }
 
 /* ---------- skeleton ---------- */
 /* Pulse, not a shimmer sweep: a moving highlight reads as a gradient and
