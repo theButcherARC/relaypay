@@ -269,8 +269,8 @@ a { color: var(--teal); }
 }
 
 .hero {
-  max-width: 1180px; margin: 0 auto; padding: 54px 28px 30px;
-  display: grid; grid-template-columns: 1.08fr 0.92fr; gap: 52px; align-items: center;
+  max-width: 1180px; margin: 0 auto; padding: 36px 28px 30px;
+  display: grid; grid-template-columns: 1.08fr 0.92fr; gap: 52px; align-items: start;
 }
 .hero-copy h1 {
   font-size: clamp(38px, 4.8vw, 58px); line-height: 1.04;
