@@ -12,7 +12,7 @@
 **Machine-readable evidence (one JSON per claim):** [evidence/](evidence/)
 
 **Hard numbers:** 2 contracts deployed and explorer-verified on Aevum
-Testnet (chain 44005), 148 of 148 Foundry tests passing, 8 app sections,
+Testnet (chain 44005), 163 of 163 Foundry tests passing, 8 app sections,
 every payment flow behind a Review screen, agent payments bounded by
 onchain caps the agent cannot change.
 
@@ -102,7 +102,7 @@ contracts/   Solidity + Foundry, EVM Shanghai
   src/RelayPools.sol  committee and goal pools: createCommitteePool,
                       createGoalPool, joinPool (consent), contribute,
                       markMissed, closeGoalPool, withdrawRefund
-  test/               148 Foundry tests, dependency-free (forge test)
+  test/               163 Foundry tests, dependency-free (forge test)
 runner/      Node + viem poller that executes due schedules (see its README)
 evidence/    machine-readable proof, one JSON per claim (txs + verify steps)
 app/         React + Vite frontend, wagmi + viem (design per brand kit v1.0)

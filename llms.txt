@@ -1,0 +1,7 @@
+# RelayPay
+Programmable stablecoin payments on Aevum Testnet (chain 44005).
+Live app: https://relaypay-tau.vercel.app/
+Demo (3 min): https://youtu.be/sHNF6xP5PdI
+Judging guide: JUDGING.md. Measured proof: PROOF.md. Receipts: evidence/receipts.csv.
+Features: batch payments one signature, CSV upload, AI draft with human review and sign, scheduled payments executed by an agent inside onchain caps, committee pools, pay links, branded claim drops (listed wallets or open first-come).
+Contracts: RelayPay 0x2E98ceB86D7601FD417D2937D1DcB543C12B7196, RelayPools 0x01cF8C908eBC6b908E22bCb941eC008BE6D85B7e. Testnet only, funds have no real value.

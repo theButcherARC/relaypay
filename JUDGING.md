@@ -1,6 +1,6 @@
 # RelayPay, judging evidence map
 
-**Measured numbers:** 148/148 Foundry tests passing. Attack run: 8 forbidden actions attempted against the live contract, 8 refused onchain, 0 succeeded ([PROOF.md](PROOF.md)). Soak run: 25/25 batch payments settled, median latency 5,846 ms. 2 contracts deployed
+**Measured numbers:** 163/163 Foundry tests passing. Attack run: 8 forbidden actions attempted against the live contract, 8 refused onchain, 0 succeeded ([PROOF.md](PROOF.md)). Soak run: 25/25 batch payments settled, median latency 5,846 ms. 2 contracts deployed
 and explorer-verified on Aevum Testnet (chain 44005). 8 app sections,
 every payment flow behind a Review screen. Agent payments bounded by
 onchain caps (per-batch, total, expiry) the agent cannot change. A full
@@ -29,7 +29,7 @@ not yet proven is marked PENDING instead of being dressed up.
 | UX and presentation | Radial section wheel, Review screen before every signature, 3:07 demo |
 | Demo | 3:07 main cut plus 6:27 chaptered walkthrough, all real transactions |
 | Documentation | README, this evidence map, POOLS-RUN.md, contracts/DEPLOY.md |
-| Technical execution | 2 explorer-verified contracts, 148/148 Foundry tests, onchain agent caps, custody model below |
+| Technical execution | 2 explorer-verified contracts, 163/163 Foundry tests, onchain agent caps, custody model below |
 | Innovation | Agent executes scheduled batches inside caps it cannot change; committee pools cover a missed cycle from the defaulter's own deposit |
 | Completeness | Eight working sections, public Pay and Claim pages, no dead ends |
 | Ecosystem fit | Built on Aevum Testnet tUSD8 end to end, explorer-verified, honest limits stated |
@@ -92,7 +92,7 @@ payer settles straight to your wallet in one signature).
   Deploy tx:
   https://explorer-test.qday.info/tx/0x5db1bffed3f4e9990d3ebe7c43d115cac89087b9b9c6f9ba35a7112b5d41b384
   (deployed 5 Dec 2026; token() verified onchain as tUSD8)
-- Tests: 148 of 148 Foundry tests passing (86 payments, 62 pools, including fuzz and edge-case suites).
+- Tests: 163 of 163 Foundry tests passing (86 payments, 62 pools, 15 open drops, including fuzz and edge-case suites).
   Run them: `cd contracts && forge test`
 - Agent safety model: the scheduled-payments agent acts only inside
   onchain caps (per-batch cap, total cap, expiry) set by the owner in the
@@ -184,7 +184,7 @@ cast receipt 0xf29bb22f5c777e571b271b058c8d9a20fd69162b055adca84d4ce62fd64ad847 
 
 # Tests
 cd contracts && forge test
-# 148 tests passed, 0 failed
+# 163 tests passed, 0 failed
 ```
 
 Status enums: Schedule 0 Pending, 1 Executed, 2 Cancelled, 3 Failed.
