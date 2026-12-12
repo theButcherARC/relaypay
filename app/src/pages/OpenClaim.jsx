@@ -3,7 +3,7 @@ import { Gift, ShieldCheck, CheckCircle2, XCircle, Loader2, Wallet, Clock3, User
 import { useAccount, useChainId, useConnect, usePublicClient, useReadContract, useSwitchChain, useWriteContract } from 'wagmi';
 import { injected } from 'wagmi/connectors';
 import { CHAIN_ID, TOKEN_SYMBOL } from '../config.js';
-import { opendrops } from '../hooks.js';
+import { opendrops, opendropsRpt } from '../hooks.js';
 import { fmt, short, useNow, timeLeft, fmtDateTime } from '../lib.jsx';
 
 // Open first-come-first-serve claim page. Anyone can claim once per
@@ -32,12 +32,15 @@ export default function OpenClaim({ dropId }) {
   const [bannerOk, setBannerOk] = useState(true);
   const [logoOk, setLogoOk] = useState(true);
 
+  const isRpt = params.get('token') === 'rpt';
+  const contract = isRpt ? opendropsRpt : opendrops;
+  const symbol = isRpt ? 'RPT' : TOKEN_SYMBOL;
   const dropQ = useReadContract({
-    ...opendrops, functionName: 'getOpenDrop', args: [BigInt(dropId)],
+    ...contract, functionName: 'getOpenDrop', args: [BigInt(dropId)],
     query: { refetchInterval: 10000 },
   });
   const claimedQ = useReadContract({
-    ...opendrops, functionName: 'hasClaimed', args: address ? [BigInt(dropId), address] : undefined,
+    ...contract, functionName: 'hasClaimed', args: address ? [BigInt(dropId), address] : undefined,
     query: { enabled: !!address, refetchInterval: 10000 },
   });
   const d = dropQ.data ? {
@@ -51,7 +54,7 @@ export default function OpenClaim({ dropId }) {
   const claim = async () => {
     setError(''); setBusy(true);
     try {
-      const hash = await writeContractAsync({ ...opendrops, functionName: 'claim', args: [BigInt(dropId)] });
+      const hash = await writeContractAsync({ ...contract, functionName: 'claim', args: [BigInt(dropId)] });
       await publicClient.waitForTransactionReceipt({ hash });
       setDone(true); dropQ.refetch(); claimedQ.refetch();
     } catch (e) {
@@ -85,7 +88,7 @@ export default function OpenClaim({ dropId }) {
             <>
               <div className="network-detail">
                 <span>Created by</span><b className="mono">{short(d.creator)}</b>
-                <span>Per claim</span><b>{fmt(d.amountPerClaim)} {TOKEN_SYMBOL}</b>
+                <span>Per claim</span><b>{fmt(d.amountPerClaim)} {symbol}</b>
                 <span>Spots left</span><b>{spotsLeft} of {Number(d.maxClaimants)}</b>
                 <span>Claim deadline</span><b>{fmtDateTime(d.claimDeadline)}</b>
                 <span>Status</span><b>{d.closed ? 'Closed' : expired ? 'Deadline passed' : spotsLeft === 0 ? 'Sold out' : `Open, ${timeLeft(d.claimDeadline, now)}`}</b>
@@ -108,7 +111,7 @@ export default function OpenClaim({ dropId }) {
                 <div className="alert warning" role="status"><Users size={16} /> All spots are claimed. This drop is sold out.</div>
               ) : (
                 <button className="btn btn-primary full" onClick={claim} disabled={busy}>
-                  {busy ? <><Loader2 size={16} className="spin" /> Claiming</> : <>Claim {fmt(d.amountPerClaim)} {TOKEN_SYMBOL}</>}
+                  {busy ? <><Loader2 size={16} className="spin" /> Claiming</> : <>Claim {fmt(d.amountPerClaim)} {symbol}</>}
                 </button>
               )}
               {error && <div className="alert error" role="alert"><XCircle size={16} /> {error}</div>}

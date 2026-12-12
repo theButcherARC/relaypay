@@ -25,6 +25,9 @@ export const RELAYPAY_ADDRESS = '0x2E98ceB86D7601FD417D2937D1DcB543C12B7196';
 export const RELAYPOOLS_ADDRESS = '0x01cF8C908eBC6b908E22bCb941eC008BE6D85B7e';
 // OpenDrops contract, open first-come-first-serve drops, deployed Dec 11 2026.
 export const OPENDROPS_ADDRESS = '0x985ea1Ca00457d82F499b4CDd00706F218448AeE';
+// RPT test token (testnet only, no value) and its OpenDrops, Dec 12 2026.
+export const RPT_ADDRESS = '0xa23ad77509b02c4d4efc27269bdadd13c91c4b0b';
+export const OPENDROPS_RPT_ADDRESS = '0xe80c5d1934c4d8c39895b2bf7c8d46e1f4ce926c';
 export const POOLS_DEPLOYED = RELAYPOOLS_ADDRESS !== '0x0000000000000000000000000000000000000000';
 
 // The RelayPay agent (runner) wallet. Prefilled in the schedule review so
